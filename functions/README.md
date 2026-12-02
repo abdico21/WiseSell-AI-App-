@@ -20,10 +20,9 @@ The createCheckoutOrders callable:
 1. Install Node.js 20, Firebase CLI and dependencies: cd functions && npm install.
 2. Enable Firebase App Check for the Android app and configure a supported attestation provider before calling the function. App Check is enforced.
 3. Ensure the Firebase CLI is authenticated to the wisesell-ai-app project.
-4. Deploy Firestore indexes as well as rules and Functions. The expiry query uses the `status` plus `reservationExpiresAt` composite index.
-5. Scheduled Functions can require Blaze billing and a configured scheduler; verify project billing before deploying.
-4. Build with npm run build.
-5. From the repository root, deploy with firebase deploy --only firestore:rules,functions.
+4. Build with `npm run build`.
+5. Deploy Firestore rules, indexes, Storage rules and Functions from the repository root with `firebase deploy --only firestore:rules,firestore:indexes,storage,functions`.
+6. The expiry query uses the `status` plus `reservationExpiresAt` composite index. Scheduled Functions can require Blaze billing and a configured scheduler; verify project billing before deploying.
 
 ## Current limitations
 
