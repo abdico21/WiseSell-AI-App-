@@ -38,11 +38,13 @@ class ProductCatalogScreen extends StatelessWidget {
               final status = data['status'] as String? ?? 'draft';
               final price = (data['price'] as num?)?.toStringAsFixed(2) ?? '0.00';
               final currency = data['currency'] as String? ?? 'USD';
+              final tracked = data['trackInventory'] == true;
+              final stock = (data['stockQuantity'] as num?)?.toInt();
               return Card(child: ListTile(
                 leading: urls.isEmpty ? const CircleAvatar(child: Icon(Icons.inventory_2_outlined))
                   : CircleAvatar(backgroundImage: NetworkImage(urls.first)),
                 title: Text(data['name'] as String? ?? 'Untitled product'),
-                subtitle: Text('$currency $price • $status • ${urls.length} images'),
+                subtitle: Text('$currency $price • $status • ${tracked ? 'Stock: ${stock ?? 0}' : 'Stock not tracked'} • ${urls.length} images'),
                 trailing: PopupMenuButton<String>(
                   onSelected: (action) async {
                     if (action == 'edit') {
@@ -112,6 +114,8 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
   final description = TextEditingController(text: initial?['description'] as String? ?? '');
   final price = TextEditingController(text: initial?['price']?.toString() ?? '');
   final currency = TextEditingController(text: initial?['currency'] as String? ?? 'USD');
+  final stock = TextEditingController(text: (initial?['stockQuantity'] ?? 0).toString());
+  var trackInventory = initial?['trackInventory'] as bool? ?? false;
   final urls = (initial?['imageUrls'] as List<dynamic>? ?? []).whereType<String>().toList();
   final picked = <XFile>[];
   final picker = ImagePicker();
@@ -138,6 +142,29 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
               decoration: const InputDecoration(labelText: 'Currency'),
               validator: (v) => v == null || v.trim().length != 3 ? 'Use 3 letters.' : null)),
           ]),
+          StatefulBuilder(builder: (context, updateInventoryState) => Column(
+            children: [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Track inventory'),
+                subtitle: const Text('Reserve stock during checkout and release it if payment expires.'),
+                value: trackInventory,
+                onChanged: busy ? null : (value) => updateInventoryState(() => trackInventory = value),
+              ),
+              if (trackInventory)
+                TextFormField(
+                  controller: stock,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Available stock'),
+                  validator: (value) {
+                    if (!trackInventory) return null;
+                    final quantity = int.tryParse(value ?? '');
+                    return quantity == null || quantity < 0 || quantity > 1000000
+                        ? 'Enter a whole number from 0 to 1,000,000.' : null;
+                  },
+                ),
+            ],
+          )),
           Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
             onPressed: busy || urls.length + picked.length >= 8 ? null : () async {
               final files = await picker.pickMultiImage(imageQuality: 85);
@@ -175,6 +202,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
                 'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
                 'imageUrls': <String>[], 'status': 'draft',
+                'trackInventory': trackInventory, 'stockQuantity': trackInventory ? int.parse(stock.text.trim()) : 0,
                 'createdAt': FieldValue.serverTimestamp(), 'updatedAt': FieldValue.serverTimestamp(),
               });
             }
@@ -191,7 +219,9 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             await productRef.update({
               'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
               'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
-              'imageUrls': [...urls, ...uploaded], 'updatedAt': FieldValue.serverTimestamp(),
+              'imageUrls': [...urls, ...uploaded], 'trackInventory': trackInventory,
+              'stockQuantity': trackInventory ? int.parse(stock.text.trim()) : 0,
+              'updatedAt': FieldValue.serverTimestamp(),
             });
             final removedUrls = (initial?['imageUrls'] as List<dynamic>? ?? [])
                 .whereType<String>().where((url) => !urls.contains(url)).toList();
@@ -225,5 +255,5 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
       ],
     ),
   ));
-  name.dispose(); description.dispose(); price.dispose(); currency.dispose();
+  name.dispose(); description.dispose(); price.dispose(); currency.dispose(); stock.dispose();
 }
