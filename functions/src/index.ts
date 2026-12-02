@@ -1,11 +1,15 @@
+import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 
 initializeApp();
 const db = getFirestore();
 const MAX_ITEMS = 20;
+const CHAPA_SECRET_KEY = defineSecret("CHAPA_SECRET_KEY");
+const CHAPA_WEBHOOK_SECRET = defineSecret("CHAPA_WEBHOOK_SECRET");
 
 type CheckoutItem = { productId: string; quantity: number };
 type ProductSnapshot = {
@@ -224,5 +228,223 @@ export const expireUnpaidOrders = onSchedule(
         });
       });
     }
+  },
+);
+
+
+/**
+ * Creates or reuses a Chapa v2 hosted-checkout session for one seller order.
+ * The private API key is only available to this server-side function.
+ */
+export const createChapaPaymentSession = onCall(
+  { region: "us-central1", enforceAppCheck: true, secrets: [CHAPA_SECRET_KEY] },
+  async (request) => {
+    const buyerId = request.auth?.uid;
+    if (!buyerId) throw new HttpsError("unauthenticated", "Sign in before paying.");
+    const orderId = request.data?.orderId;
+    const idempotencyKey = request.data?.idempotencyKey;
+    if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(orderId) ||
+        typeof idempotencyKey !== "string" || !/^[A-Za-z0-9_-]{16,80}$/.test(idempotencyKey)) {
+      throw new HttpsError("invalid-argument", "A valid order ID and payment idempotency key are required.");
+    }
+
+    const orderRef = db.collection("orders").doc(orderId);
+    const requestId = `${orderId}_${idempotencyKey}`;
+    const paymentRequestRef = db.collection("paymentRequests").doc(requestId);
+    const paymentRequest = await db.runTransaction(async (transaction) => {
+      const [orderSnapshot, priorRequest] = await Promise.all([
+        transaction.get(orderRef), transaction.get(paymentRequestRef),
+      ]);
+      if (!orderSnapshot.exists || orderSnapshot.get("buyerId") !== buyerId) {
+        throw new HttpsError("not-found", "Order not found.");
+      }
+      if (priorRequest.exists) {
+        const prior = priorRequest.data()!;
+        return {
+          merchantReference: prior.merchantReference as string,
+          checkoutUrl: prior.checkoutUrl as string | undefined,
+        };
+      }
+      const order = orderSnapshot.data()!;
+      const expiry = order.reservationExpiresAt;
+      if (order.status !== "pending_payment" || order.paymentStatus !== "unpaid" ||
+          !expiry || typeof expiry.toDate !== "function" || expiry.toDate().getTime() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "This order is no longer eligible for payment.");
+      }
+      const currency = order.currency;
+      if (!["ETB", "USD", "UGX", "DJF"].includes(currency)) {
+        throw new HttpsError("failed-precondition", "This currency is not supported by the configured Chapa checkout.");
+      }
+      const total = order.total;
+      if (typeof total !== "number" || !Number.isFinite(total) || total <= 0) {
+        throw new HttpsError("failed-precondition", "The order total is invalid.");
+      }
+      const amountMinor = Math.round((total + Number.EPSILON) * 100);
+      if (amountMinor < 100) {
+        throw new HttpsError("failed-precondition", "The payment amount is below Chapa's minimum.");
+      }
+      const merchantReference = `WS${randomBytes(9).toString("hex")}`;
+      transaction.create(paymentRequestRef, {
+        orderId, buyerId, merchantReference, amountMinor, currency,
+        status: "initializing", createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.create(db.collection("paymentAttempts").doc(merchantReference), {
+        orderId, buyerId, merchantReference, amountMinor, currency,
+        provider: "chapa", status: "initializing",
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      return { merchantReference, amountMinor, currency };
+    });
+
+    if (paymentRequest.checkoutUrl) return { checkoutUrl: paymentRequest.checkoutUrl };
+    const secret = CHAPA_SECRET_KEY.value();
+    if (!secret) throw new HttpsError("failed-precondition", "Chapa API credentials are not configured.");
+
+    const requestSnapshot = await paymentRequestRef.get();
+    const amountMinor = requestSnapshot.get("amountMinor") as number;
+    const currency = requestSnapshot.get("currency") as string;
+    const orderSnapshot = await orderRef.get();
+    const buyerEmail = request.auth?.token.email;
+    const body: Record<string, unknown> = {
+      amount: amountMinor,
+      currency,
+      merchant_reference: paymentRequest.merchantReference,
+      meta: { order_id: orderId, buyer_id: buyerId },
+    };
+    if (typeof buyerEmail === "string" && buyerEmail.length <= 254) {
+      body.customer = { email: buyerEmail };
+    }
+
+    let response: Response;
+    try {
+      response = await fetch("https://api.chapa.global/v2/payments/hosted", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${secret}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": paymentRequest.merchantReference,
+        },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      throw new HttpsError("unavailable", "Could not reach Chapa. Retry this payment shortly.");
+    }
+    const result = await response.json() as {
+      status?: string; message?: string; data?: { checkout_url?: string };
+    };
+    const checkoutUrl = result.data?.checkout_url;
+    if (!response.ok || result.status !== "success" ||
+        typeof checkoutUrl !== "string" || !checkoutUrl.startsWith("https://checkout.chapa.global/")) {
+      await paymentRequestRef.set({ status: "initialization_failed", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      await db.collection("paymentAttempts").doc(paymentRequest.merchantReference)
+        .set({ status: "initialization_failed", providerMessage: result.message ?? "Chapa initialization failed",
+          updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      throw new HttpsError("unavailable", "Chapa could not initialize checkout. You can retry.");
+    }
+
+    await Promise.all([
+      paymentRequestRef.set({ checkoutUrl, status: "checkout_ready", updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
+      db.collection("paymentAttempts").doc(paymentRequest.merchantReference)
+        .set({ checkoutUrl, status: "checkout_ready", updatedAt: FieldValue.serverTimestamp() }, { merge: true }),
+    ]);
+    return { checkoutUrl };
+  },
+);
+
+/**
+ * Chapa webhook: authenticate raw bytes, verify the transaction with Chapa,
+ * then transition the order only if amount, currency and reference all match.
+ */
+export const chapaPaymentWebhook = onRequest(
+  { region: "us-central1", secrets: [CHAPA_SECRET_KEY, CHAPA_WEBHOOK_SECRET] },
+  async (req, res) => {
+    if (req.method !== "POST") {
+      res.status(405).send("Method not allowed");
+      return;
+    }
+    const webhookSecret = CHAPA_WEBHOOK_SECRET.value();
+    const signature = req.get("x-chapa-signature");
+    if (!webhookSecret || !signature || !/^[a-f0-9]{64}$/i.test(signature)) {
+      res.status(401).send("Unauthorized");
+      return;
+    }
+    const expected = createHmac("sha256", webhookSecret).update(req.rawBody).digest();
+    const received = Buffer.from(signature, "hex");
+    if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
+      res.status(401).send("Invalid signature");
+      return;
+    }
+
+    const payload = req.body as {
+      webhook_type?: string; event?: string; merchant_reference?: string;
+      chapa_reference?: string; status?: string;
+    };
+    if (payload.webhook_type !== "payment" || typeof payload.merchant_reference !== "string") {
+      res.status(200).send("Ignored");
+      return;
+    }
+    const merchantReference = payload.merchant_reference;
+    const attemptRef = db.collection("paymentAttempts").doc(merchantReference);
+    const attemptSnapshot = await attemptRef.get();
+    if (!attemptSnapshot.exists) {
+      res.status(200).send("Unknown payment reference");
+      return;
+    }
+    const attempt = attemptSnapshot.data()!;
+    const chapaReference = typeof payload.chapa_reference === "string"
+      ? payload.chapa_reference : merchantReference;
+    const verifyResponse = await fetch(
+      `https://api.chapa.global/v2/payments/${encodeURIComponent(chapaReference)}/verify`,
+      { headers: { Authorization: `Bearer ${CHAPA_SECRET_KEY.value()}` } },
+    );
+    if (!verifyResponse.ok) {
+      res.status(502).send("Payment verification unavailable");
+      return;
+    }
+    const verification = await verifyResponse.json() as {
+      data?: { status?: string; amount?: string | number; currency?: string;
+        merchant_reference?: string; reference?: string };
+    };
+    const verified = verification.data;
+    const verifiedAmount = typeof verified?.amount === "string"
+      ? Number(verified.amount) : verified?.amount;
+    if (verified?.status !== "SUCCESS" ||
+        verifiedAmount !== attempt.amountMinor ||
+        verified.currency !== attempt.currency ||
+        (verified.merchant_reference && verified.merchant_reference !== merchantReference)) {
+      await attemptRef.set({ status: "verification_mismatch", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      res.status(200).send("Payment not confirmed");
+      return;
+    }
+
+    const orderRef = db.collection("orders").doc(attempt.orderId as string);
+    await db.runTransaction(async (transaction) => {
+      const order = await transaction.get(orderRef);
+      if (!order.exists) throw new Error("Payment references a missing order.");
+      if (order.get("paymentStatus") === "paid") return;
+      const expiry = order.get("reservationExpiresAt");
+      if (order.get("status") !== "pending_payment" ||
+          !expiry || expiry.toDate().getTime() <= Date.now()) {
+        transaction.update(orderRef, {
+          paymentStatus: "late_payment_review",
+          latePaymentReference: merchantReference,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        transaction.update(attemptRef, {
+          status: "late_payment_review", verifiedAt: FieldValue.serverTimestamp(),
+        });
+        return;
+      }
+      transaction.update(orderRef, {
+        status: "processing", paymentStatus: "paid",
+        paymentProvider: "chapa", paymentReference: merchantReference,
+        chapaReference, paidAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(attemptRef, {
+        status: "paid", verifiedAt: FieldValue.serverTimestamp(),
+      });
+    });
+    res.status(200).send("Acknowledged");
   },
 );
