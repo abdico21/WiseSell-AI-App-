@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedInAs(sellerId) {
+      return request.auth != null && request.auth.uid == sellerId;
+    }
+
+    function productExists(productId) {
+      return firestore.exists(/databases/(default)/documents/products/$(productId));
+    }
+
+    function productData(productId) {
+      return firestore.get(/databases/(default)/documents/products/$(productId)).data;
+    }
+
+    match /product-images/{sellerId}/{productId}/{fileName} {
+      allow read: if productExists(productId)
+        && (productData(productId).status == 'active' || signedInAs(sellerId));
+
+      allow create, update: if signedInAs(sellerId)
+        && productExists(productId)
+        && productData(productId).sellerId == request.auth.uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+
+      allow delete: if signedInAs(sellerId)
+        && productExists(productId)
+        && productData(productId).sellerId == request.auth.uid;
+    }
+  }
+}
