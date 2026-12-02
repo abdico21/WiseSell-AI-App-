@@ -10,7 +10,8 @@ Flutter mobile foundation for a social-commerce application.
 - Seller product catalog with Firestore-backed listing, create/edit/delete, draft publishing controls and product photo uploads to Firebase Storage
 - Buyer marketplace with published-product discovery, client-side name/description search, product detail view and add-to-cart flow
 - Owner-scoped Firestore shopping cart storing product IDs and quantities only; product prices are re-read from Firestore
-- Trusted Firebase callable checkout foundation: authenticated order creation, App Check enforcement, current product-price snapshots, seller/currency order grouping, idempotency and cart clearing
+- Trusted Firebase callable checkout: authenticated mobile invocation, Android Play Integrity App Check initialization, current product-price snapshots, seller/currency order grouping, idempotency and cart clearing
+- Buyer purchase and seller sales history with order detail expansion and status display
 - Firestore and Storage rules for user profiles, seller-owned products, owner-scoped product images and buyer/seller order reads
 - Mobile clients cannot directly create or modify orders
 
