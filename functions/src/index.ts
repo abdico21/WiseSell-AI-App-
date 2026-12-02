@@ -209,7 +209,9 @@ export const expireUnpaidOrders = onSchedule(
           const product = products[index];
           if (!product.exists) return;
           const stock = product.get("stockQuantity");
-          if (!Number.isInteger(stock) || stock < 0) return;
+          if (!Number.isInteger(stock) || stock < 0) {
+            throw new Error("Cannot safely release inventory: product stock is invalid.");
+          }
           transaction.update(refs[index], {
             stockQuantity: stock + Number(item.quantity),
             updatedAt: FieldValue.serverTimestamp(),
