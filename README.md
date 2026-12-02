@@ -20,7 +20,7 @@ Flutter mobile foundation for a social-commerce application.
 2. From the repository root, run `flutter create . --platforms=android` if the Android platform folder is absent.
 3. Add Firebase Android configuration at `android/app/google-services.json` (never commit it).
 4. Configure the Google Services Gradle plugin for the generated Gradle template.
-5. Enable Email/Password in Firebase Authentication and configure Firebase App Check for the Android app.
+5. Enable Email/Password in Firebase Authentication and register the Android app with Firebase App Check, configure Play Integrity, and add required signing fingerprints.
 6. Run `flutter pub get`, `flutter analyze`, `flutter test`, then `flutter run`.
 7. Install backend dependencies with `cd functions && npm install`, then build with `npm run build`.
 
