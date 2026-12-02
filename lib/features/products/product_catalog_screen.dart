@@ -162,8 +162,13 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
               });
             }
             for (var i = 0; i < picked.length; i++) {
-              final ref = FirebaseStorage.instance.ref('product-images/$sellerId/$id/${DateTime.now().microsecondsSinceEpoch}_$i.jpg');
-              final task = await ref.putFile(File(picked[i].path), SettableMetadata(contentType: 'image/jpeg'));
+              final extension = picked[i].path.split('.').last.toLowerCase();
+              final mimeType = extension == 'png' ? 'image/png'
+                  : extension == 'webp' ? 'image/webp' : 'image/jpeg';
+              final safeExtension = extension == 'png' ? 'png'
+                  : extension == 'webp' ? 'webp' : 'jpg';
+              final ref = FirebaseStorage.instance.ref('product-images/$sellerId/$id/${DateTime.now().microsecondsSinceEpoch}_$i.$safeExtension');
+              final task = await ref.putFile(File(picked[i].path), SettableMetadata(contentType: mimeType));
               uploaded.add(await task.ref.getDownloadURL());
             }
             await productRef.update({
@@ -171,15 +176,30 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
               'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
               'imageUrls': [...urls, ...uploaded], 'updatedAt': FieldValue.serverTimestamp(),
             });
+            final removedUrls = (initial?['imageUrls'] as List<dynamic>? ?? [])
+                .whereType<String>().where((url) => !urls.contains(url)).toList();
+            for (final url in removedUrls) {
+              try {
+                await FirebaseStorage.instance.refFromURL(url).delete();
+              } on FirebaseException {
+                // Product save succeeded; failed image cleanup can be retried later.
+              }
+            }
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           } on FirebaseException catch (e) {
             for (final url in uploaded) {
               try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
             }
+            if (productId == null) {
+              try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
+            }
             setState(() { busy = false; error = e.message ?? 'Firebase operation failed.'; });
           } catch (_) {
             for (final url in uploaded) {
               try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
+            }
+            if (productId == null) {
+              try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
             }
             setState(() { busy = false; error = 'Could not save product.'; });
           }
