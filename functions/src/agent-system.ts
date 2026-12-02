@@ -117,7 +117,7 @@ export type WiseSellTask =
   | "video_marketing"
   | "audio_marketing";
 
-const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
+export const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
   buyer_support: ["buyer_concierge", "catalog_merchandising", "order_fulfillment", "insights_trust"],
   seller_onboarding: ["seller_growth", "catalog_merchandising", "social_commerce", "insights_trust"],
   product_catalog: ["catalog_merchandising", "seller_growth", "social_commerce", "buyer_concierge"],
