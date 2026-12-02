@@ -1,8 +1,8 @@
-# WiseSell ten-agent, multilingual social-commerce architecture
+# WiseSell twelve-agent, multilingual social-commerce architecture
 
 ## Product commitments
 
-WiseSell is designed around ten interrelated specialist agents, coordinated through a supervisor and explicit handoffs. The first Ethiopian-language set is:
+WiseSell is designed around twelve interrelated specialist agents, coordinated through a supervisor and explicit handoffs. The first Ethiopian-language set is:
 
 | Code | Language | Native name |
 |---|---|---|
@@ -26,6 +26,8 @@ These are the initial product language targets. Do not silently substitute Engli
 8. **Social Media Marketing Agent** — platform-specific social strategies, publishing calendars, community engagement and social campaign optimization across connected channels. Handoffs: Social Commerce, Digital Marketing, Content Marketing, Catalog & Merchandising, Insights/Quality/Trust.
 9. **Content Marketing Agent** — content strategy, product storytelling, campaign copy briefs, editorial calendars and multilingual content workflows. Handoffs: Catalog & Merchandising, Social Media Marketing, Digital Marketing, SEO, Seller Growth.
 10. **SEO Agent** — keyword research, search intent mapping, on-page SEO recommendations, technical SEO checks and organic-search performance insights. Handoffs: Content Marketing, Catalog & Merchandising, Digital Marketing, Insights/Quality/Trust.
+11. **Video Marketing Agent** — video-first marketing strategy, short-form and long-form concepts, scripts, storyboards, production briefs, platform formatting and video campaign performance coordination. Handoffs: Content Marketing, Social Media Marketing, Digital Marketing, SEO, Catalog & Merchandising, Insights/Quality/Trust.
+12. **Audio Marketing Agent** — audio-first marketing strategy, podcast and audio-ad concepts, voice scripts, multilingual narration briefs, sonic-brand guidance and audio campaign performance coordination. Handoffs: Content Marketing, Digital Marketing, Social Media Marketing, Video Marketing, Insights/Quality/Trust.
 
 ### Shared orchestration rules
 
@@ -37,6 +39,10 @@ These are the initial product language targets. Do not silently substitute Engli
 - Seller/customer permissions and Firebase security rules remain authoritative; agents cannot bypass them.
 - Record tool/action audit events, model/version metadata, consent, language, channel and human overrides. Do not store unnecessary sensitive message content.
 - Escalate uncertain translation, payment disputes, suspected fraud, safety threats and low-confidence advice to a human.
+
+## Video and audio marketing workflows
+
+The Video Marketing Agent prepares channel-aware video concepts, scripts, storyboards, shot lists, captions/subtitles briefs and production requirements for short-form and long-form campaigns. The Audio Marketing Agent prepares podcast and audio-ad concepts, voice-over scripts, narration/localization briefs and sonic-brand recommendations. They coordinate with Content Marketing for message consistency, Social Media Marketing for distribution plans, Digital Marketing for campaign goals and SEO for discoverability. Publishing, media generation, rights clearance, paid promotion and performance measurement require separate approved tools, licenses, platform connections and human review; agent registration alone does not provide those capabilities.
 
 ## Social channels in scope
 
@@ -61,10 +67,10 @@ Do not scrape platforms, collect passwords, or simulate user sessions. Use offic
 
 ## Current implementation status
 
-- Added a typed server-side registry for ten agents, five language codes and eight social channels, including dedicated Digital Marketing, Social Media Marketing, Content Marketing and SEO specialists.
+- Added a typed server-side registry for twelve agents, five language codes and eight social channels, including dedicated Digital Marketing, Social Media Marketing, Content Marketing and SEO specialists.
 - Added authenticated, App Check-enforced callable endpoints:
   - `getWiseSellAgentWorkspace` returns the architecture registry.
-  - `routeWiseSellTask` returns a deterministic specialist handoff sequence for a declared task and supported language, including four dedicated marketing task routes.
+  - `routeWiseSellTask` returns a deterministic specialist handoff sequence for a declared task and supported language, including six dedicated marketing task routes.
 - These endpoints are a workflow/configuration foundation. They do not yet run an LLM, translate text, autonomously converse, publish social posts, send messages or connect external accounts.
 - No social OAuth credentials, provider webhooks or platform app reviews have been configured.
 - Next implementation stages: connect an approved AI model runtime; add multilingual language detection and reviewed translation evaluation; build tenant-scoped OAuth connection management; implement provider adapters one by one; add webhook/event processing, consent management, audit logs and integration tests.
@@ -74,7 +80,7 @@ Do not scrape platforms, collect passwords, or simulate user sessions. Use offic
 - Native-script and transliteration tests for all five languages.
 - Mixed-language, code-switching, dialect and low-confidence handling.
 - Human-reviewed terminology for prices, stock, payments, delivery, refunds and safety.
-- Handoff continuity across all ten agents without losing language/channel context.
+- Handoff continuity across all twelve agents without losing language/channel context.
 - Tenant isolation and permission checks for every social account.
 - Webhook signature verification, replay protection, idempotency, retries and dead-letter handling.
 - Provider rate limits, revoked tokens, expired tokens, API outages and app-review restrictions.
