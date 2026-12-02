@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 
 initializeApp();
 const db = getFirestore();
@@ -14,6 +15,8 @@ type ProductSnapshot = {
   currency: string;
   imageUrls?: string[];
   status: string;
+  trackInventory?: boolean;
+  stockQuantity?: number;
 };
 
 function parseItems(value: unknown): CheckoutItem[] {
@@ -78,6 +81,7 @@ export const createCheckoutOrders = onCall(
       const snapshots = await transaction.getAll(...productRefs, ...cartRefs);
       const productSnapshots = snapshots.slice(0, productRefs.length);
       const cartSnapshots = snapshots.slice(productRefs.length);
+      const inventoryReservations = new Map<string, number>();
       const groups = new Map<string, {
         sellerId: string;
         currency: string;
@@ -107,6 +111,13 @@ export const createCheckoutOrders = onCall(
           throw new HttpsError("failed-precondition", "A product has invalid price or currency data.");
         }
 
+        if (product.trackInventory === true) {
+          if (!Number.isInteger(product.stockQuantity) || (product.stockQuantity as number) < item.quantity) {
+            throw new HttpsError("failed-precondition", "A product does not have enough stock for the requested quantity.");
+          }
+          inventoryReservations.set(item.productId, item.quantity);
+        }
+
         const lineTotal = money(product.price * item.quantity);
         const groupKey = `${product.sellerId}:${product.currency}`;
         const group = groups.get(groupKey) ?? {
@@ -119,6 +130,7 @@ export const createCheckoutOrders = onCall(
           unitPrice: money(product.price),
           lineTotal,
           imageUrl: Array.isArray(product.imageUrls) ? product.imageUrls[0] ?? null : null,
+          trackInventory: product.trackInventory === true,
         });
         group.subtotal = money(group.subtotal + lineTotal);
         groups.set(groupKey, group);
@@ -132,6 +144,16 @@ export const createCheckoutOrders = onCall(
         throw new HttpsError("failed-precondition", "A seller is not currently approved to receive orders.");
       }
 
+      for (const [productId, quantity] of inventoryReservations) {
+        const productIndex = items.findIndex((item) => item.productId === productId);
+        const product = productSnapshots[productIndex].data() as ProductSnapshot;
+        transaction.update(productRefs[productIndex], {
+          stockQuantity: (product.stockQuantity as number) - quantity,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      }
+
+      const reservationExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
       const orderIds: string[] = [];
       for (const group of groups.values()) {
         const orderRef = db.collection("orders").doc();
@@ -146,6 +168,7 @@ export const createCheckoutOrders = onCall(
           total: group.subtotal,
           status: "pending_payment",
           paymentStatus: "unpaid",
+          reservationExpiresAt,
           createdAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
         });
