@@ -1,8 +1,8 @@
-# WiseSell six-agent, multilingual social-commerce architecture
+# WiseSell ten-agent, multilingual social-commerce architecture
 
 ## Product commitments
 
-WiseSell is designed around six interrelated specialist agents, coordinated through a supervisor and explicit handoffs. The first Ethiopian-language set is:
+WiseSell is designed around ten interrelated specialist agents, coordinated through a supervisor and explicit handoffs. The first Ethiopian-language set is:
 
 | Code | Language | Native name |
 |---|---|---|
@@ -14,7 +14,7 @@ WiseSell is designed around six interrelated specialist agents, coordinated thro
 
 These are the initial product language targets. Do not silently substitute English or another language when confidence is low. Preserve the original customer message, detect or accept an explicit language preference, and ask for clarification or offer a human handoff when the language cannot be handled reliably. Product copy, order notices, safety messages and consent prompts need human-reviewed translations before production.
 
-## Six interrelated agents
+## Ten interrelated agents
 
 1. **Buyer Concierge Agent** — buyer discovery, product questions, multilingual assistance and customer care. Handoffs: Catalog & Merchandising, Orders & Fulfillment, Insights, Quality & Trust.
 2. **Seller Growth Agent** — seller onboarding, store guidance, growth plans and seller support. Handoffs: Catalog & Merchandising, Social Commerce, Insights, Quality & Trust.
@@ -22,6 +22,10 @@ These are the initial product language targets. Do not silently substitute Engli
 4. **Social Commerce Agent** — channel-aware content, campaign planning, publishing workflows and engagement handoffs. Handoffs: Catalog & Merchandising, Seller Growth, Buyer Concierge, Insights, Quality & Trust.
 5. **Orders & Fulfillment Agent** — order status assistance, payment-state explanations, delivery coordination and exception escalation. Handoffs: Buyer Concierge, Seller Growth, Insights, Quality & Trust.
 6. **Insights, Quality & Trust Agent** — business analytics, quality checks, fraud/safety signals and human escalation. Handoffs to any specialist when the issue crosses a domain boundary.
+7. **Digital Marketing Agent** — digital growth strategy, audience segmentation, channel mix, campaign planning and cross-channel performance coordination. Handoffs: Seller Growth, Social Media Marketing, Content Marketing, SEO, Insights/Quality/Trust.
+8. **Social Media Marketing Agent** — platform-specific social strategies, publishing calendars, community engagement and social campaign optimization across connected channels. Handoffs: Social Commerce, Digital Marketing, Content Marketing, Catalog & Merchandising, Insights/Quality/Trust.
+9. **Content Marketing Agent** — content strategy, product storytelling, campaign copy briefs, editorial calendars and multilingual content workflows. Handoffs: Catalog & Merchandising, Social Media Marketing, Digital Marketing, SEO, Seller Growth.
+10. **SEO Agent** — keyword research, search intent mapping, on-page SEO recommendations, technical SEO checks and organic-search performance insights. Handoffs: Content Marketing, Catalog & Merchandising, Digital Marketing, Insights/Quality/Trust.
 
 ### Shared orchestration rules
 
@@ -57,10 +61,10 @@ Do not scrape platforms, collect passwords, or simulate user sessions. Use offic
 
 ## Current implementation status
 
-- Added a typed server-side registry for six agents, five language codes and eight social channels.
+- Added a typed server-side registry for ten agents, five language codes and eight social channels, including dedicated Digital Marketing, Social Media Marketing, Content Marketing and SEO specialists.
 - Added authenticated, App Check-enforced callable endpoints:
   - `getWiseSellAgentWorkspace` returns the architecture registry.
-  - `routeWiseSellTask` returns a deterministic specialist handoff sequence for a declared task and supported language.
+  - `routeWiseSellTask` returns a deterministic specialist handoff sequence for a declared task and supported language, including four dedicated marketing task routes.
 - These endpoints are a workflow/configuration foundation. They do not yet run an LLM, translate text, autonomously converse, publish social posts, send messages or connect external accounts.
 - No social OAuth credentials, provider webhooks or platform app reviews have been configured.
 - Next implementation stages: connect an approved AI model runtime; add multilingual language detection and reviewed translation evaluation; build tenant-scoped OAuth connection management; implement provider adapters one by one; add webhook/event processing, consent management, audit logs and integration tests.
