@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'features/products/product_catalog_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -247,7 +248,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Text('Workspace', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
-            const _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Product catalog foundation'),
+            _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Manage your product catalog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
             const _FeatureTile(icon: Icons.campaign_outlined, title: 'Social campaigns', detail: 'Campaign planning foundation'),
             const _FeatureTile(icon: Icons.insights_outlined, title: 'Business insights', detail: 'Analytics foundation'),
             const _FeatureTile(icon: Icons.smart_toy_outlined, title: 'AI assistant', detail: 'Assistant integration foundation'),
@@ -262,10 +263,11 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({required this.icon, required this.title, required this.detail});
+  const _FeatureTile({required this.icon, required this.title, required this.detail, this.onTap});
   final IconData icon;
   final String title;
   final String detail;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -275,6 +277,7 @@ class _FeatureTile extends StatelessWidget {
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(detail),
         trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15),
+        onTap: onTap,
       ),
     );
   }
