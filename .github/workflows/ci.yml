@@ -47,6 +47,6 @@ jobs:
       - name: Install backend dependencies
         working-directory: functions
         run: npm install
-      - name: Compile Firebase Functions
+      - name: Build and test Firebase Functions
         working-directory: functions
-        run: npm run build
+        run: npm test
