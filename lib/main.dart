@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'features/products/product_catalog_screen.dart';
 import 'features/marketplace/marketplace_screen.dart';
+import 'features/cart/cart_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -251,6 +252,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 10),
             _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Manage your product catalog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
             _FeatureTile(icon: Icons.storefront_outlined, title: 'Browse marketplace', detail: 'Discover published products', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
+            _FeatureTile(icon: Icons.shopping_cart_outlined, title: 'Shopping cart', detail: 'Review items you want to buy', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
             const _FeatureTile(icon: Icons.campaign_outlined, title: 'Social campaigns', detail: 'Campaign planning foundation'),
             const _FeatureTile(icon: Icons.insights_outlined, title: 'Business insights', detail: 'Analytics foundation'),
             const _FeatureTile(icon: Icons.smart_toy_outlined, title: 'AI assistant', detail: 'Assistant integration foundation'),
