@@ -74,7 +74,7 @@ Do not scrape platforms, collect passwords, or simulate user sessions. Use offic
 - Native-script and transliteration tests for all five languages.
 - Mixed-language, code-switching, dialect and low-confidence handling.
 - Human-reviewed terminology for prices, stock, payments, delivery, refunds and safety.
-- Handoff continuity across all six agents without losing language/channel context.
+- Handoff continuity across all ten agents without losing language/channel context.
 - Tenant isolation and permission checks for every social account.
 - Webhook signature verification, replay protection, idempotency, retries and dead-letter handling.
 - Provider rate limits, revoked tokens, expired tokens, API outages and app-review restrictions.
