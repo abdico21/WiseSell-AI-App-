@@ -1,6 +1,9 @@
+import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key});
@@ -10,6 +13,41 @@ class OrderHistoryScreen extends StatefulWidget {
 
 class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   bool _selling = false;
+  String? _payingOrderId;
+  final Map<String, String> _paymentKeys = {}; 
+
+  Future<void> _payForOrder(String orderId) async {
+    setState(() => _payingOrderId = orderId);
+    final random = Random.secure();
+    final key = _paymentKeys.putIfAbsent(orderId, () =>
+      '${DateTime.now().microsecondsSinceEpoch}_${random.nextInt(1 << 32)}');
+    try {
+      final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('createChapaPaymentSession');
+      final result = await callable.call({'orderId': orderId, 'idempotencyKey': key});
+      final url = result.data is Map ? (result.data as Map)['checkoutUrl'] : null;
+      final uri = url is String ? Uri.tryParse(url) : null;
+      if (uri == null || uri.scheme != 'https' || uri.host != 'checkout.chapa.global') {
+        throw StateError('The payment provider returned an invalid checkout link.');
+      }
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open Chapa checkout. Please try again.')),
+        );
+      }
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message ?? 'Could not start payment.')),
+      );
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not start payment: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _payingOrderId = null);
+    }
+  }
 
   String _shortId(Object? value) {
     final text = value?.toString() ?? '';
@@ -70,6 +108,20 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           subtitle: Text('Qty: ${raw['quantity'] ?? 0}'),
                           trailing: Text('$currency ${(raw['lineTotal'] as num?)?.toStringAsFixed(2) ?? '0.00'}'),
                         ),
+                    if (!_selling && data['status'] == 'pending_payment' && data['paymentStatus'] == 'unpaid')
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _payingOrderId == doc.id ? null : () => _payForOrder(doc.id),
+                            icon: _payingOrderId == doc.id
+                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.payment),
+                            label: Text(_payingOrderId == doc.id ? 'Opening secure checkout…' : 'Pay with Chapa'),
+                          ),
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(_selling
@@ -79,7 +131,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     ),
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: Text('Payment and fulfillment updates will appear here when those workflows are connected.',
+                      child: Text('Payment confirmation is processed securely by WiseSell after Chapa verifies the transaction.',
                         style: TextStyle(color: Colors.black54)),
                     ),
                   ],
