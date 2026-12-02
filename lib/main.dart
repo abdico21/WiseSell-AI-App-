@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'features/products/product_catalog_screen.dart';
+import 'features/marketplace/marketplace_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -249,11 +250,12 @@ class HomeScreen extends StatelessWidget {
             Text('Workspace', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
             _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Manage your product catalog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
+            _FeatureTile(icon: Icons.storefront_outlined, title: 'Browse marketplace', detail: 'Discover published products', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
             const _FeatureTile(icon: Icons.campaign_outlined, title: 'Social campaigns', detail: 'Campaign planning foundation'),
             const _FeatureTile(icon: Icons.insights_outlined, title: 'Business insights', detail: 'Analytics foundation'),
             const _FeatureTile(icon: Icons.smart_toy_outlined, title: 'AI assistant', detail: 'Assistant integration foundation'),
             const SizedBox(height: 12),
-            const Text('These workspace modules are UI placeholders. Their data and workflows are not connected yet.',
+            const Text('Campaigns, analytics and AI assistant are still UI placeholders. Marketplace checkout is not enabled.',
               style: TextStyle(color: Colors.black54, fontSize: 12)),
           ],
         ),
