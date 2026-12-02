@@ -182,3 +182,45 @@ export const createCheckoutOrders = onCall(
     });
   },
 );
+
+/** Releases tracked stock when an unpaid order's reservation window ends. */
+export const expireUnpaidOrders = onSchedule(
+  { schedule: "every 15 minutes", region: "us-central1", timeZone: "Etc/UTC" },
+  async () => {
+    const now = new Date();
+    const expired = await db.collection("orders")
+      .where("status", "==", "pending_payment")
+      .where("reservationExpiresAt", "<=", now)
+      .limit(100)
+      .get();
+
+    for (const candidate of expired.docs) {
+      await db.runTransaction(async (transaction) => {
+        const order = await transaction.get(candidate.ref);
+        if (!order.exists || order.get("status") !== "pending_payment") return;
+        const expiry = order.get("reservationExpiresAt");
+        if (!expiry || expiry.toDate() > now) return;
+        const items = order.get("items") as Array<Record<string, unknown>>;
+        const tracked = items.filter((item) => item.trackInventory === true &&
+          typeof item.productId === "string" && Number.isInteger(item.quantity) && Number(item.quantity) > 0);
+        const refs = tracked.map((item) => db.collection("products").doc(String(item.productId)));
+        const products = refs.length ? await transaction.getAll(...refs) : [];
+        tracked.forEach((item, index) => {
+          const product = products[index];
+          if (!product.exists) return;
+          const stock = product.get("stockQuantity");
+          if (!Number.isInteger(stock) || stock < 0) return;
+          transaction.update(refs[index], {
+            stockQuantity: stock + Number(item.quantity),
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+        });
+        transaction.update(candidate.ref, {
+          status: "expired", paymentStatus: "expired",
+          inventoryReleasedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      });
+    }
+  },
+);
