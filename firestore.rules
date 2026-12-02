@@ -16,7 +16,8 @@ service cloud.firestore {
         && data.price is number && data.price >= 0 && data.currency is string && data.currency.size() == 3
         && data.imageUrls is list && data.imageUrls.size() <= 8 && data.status in ['draft', 'active']
         && (!data.keys().hasAny(['trackInventory']) || data.trackInventory is bool)
-        && (!data.keys().hasAny(['stockQuantity']) || (data.stockQuantity is int && data.stockQuantity >= 0 && data.stockQuantity <= 1000000));
+        && (!data.keys().hasAny(['stockQuantity']) || (data.stockQuantity is int && data.stockQuantity >= 0 && data.stockQuantity <= 1000000))
+        && (!data.keys().hasAny(['trackInventory']) || data.trackInventory != true || (data.keys().hasAny(['stockQuantity']) && data.stockQuantity is int && data.stockQuantity >= 0));
     }
 
     match /users/{userId} {
