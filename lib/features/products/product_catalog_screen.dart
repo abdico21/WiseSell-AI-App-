@@ -64,10 +64,27 @@ class ProductCatalogScreen extends StatelessWidget {
                       ));
                       if (confirmed == true) {
                         try {
+                          final failedImageUrls = <String>[];
                           for (final url in urls) {
-                            try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
+                            try {
+                              await FirebaseStorage.instance.refFromURL(url).delete();
+                            } on FirebaseException {
+                              failedImageUrls.add(url);
+                            }
                           }
-                          await doc.reference.delete();
+                          if (failedImageUrls.isNotEmpty) {
+                            await doc.reference.update({
+                              'imageUrls': failedImageUrls,
+                              'updatedAt': FieldValue.serverTimestamp(),
+                            });
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Some images could not be removed. The product was kept so you can retry.')),
+                              );
+                            }
+                          } else {
+                            await doc.reference.delete();
+                          }
                         } on FirebaseException catch (e) {
                           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Delete failed.')));
                         }
