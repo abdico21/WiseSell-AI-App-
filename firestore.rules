@@ -9,6 +9,26 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == userId;
     }
 
+    function validProduct(data) {
+      return data.keys().hasOnly([
+          'sellerId', 'name', 'description', 'price', 'currency',
+          'imageUrls', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.sellerId is string
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 120
+        && data.description is string
+        && data.description.size() <= 3000
+        && data.price is number
+        && data.price >= 0
+        && data.currency is string
+        && data.currency.size() == 3
+        && data.imageUrls is list
+        && data.imageUrls.size() <= 8
+        && data.status in ['draft', 'active'];
+    }
+
     match /users/{userId} {
       allow read: if ownsUser(userId);
       allow create: if ownsUser(userId)
@@ -28,19 +48,11 @@ service cloud.firestore {
         || (signedIn() && resource.data.sellerId == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.sellerId == request.auth.uid
-        && request.resource.data.keys().hasOnly([
-          'sellerId', 'name', 'description', 'price', 'currency',
-          'imageUrls', 'status', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 120
-        && request.resource.data.price is number
-        && request.resource.data.price >= 0
-        && request.resource.data.status in ['draft', 'active'];
+        && validProduct(request.resource.data);
       allow update: if signedIn()
         && resource.data.sellerId == request.auth.uid
         && request.resource.data.sellerId == resource.data.sellerId
+        && validProduct(request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['name', 'description', 'price', 'currency', 'imageUrls', 'status', 'updatedAt']);
       allow delete: if signedIn() && resource.data.sellerId == request.auth.uid;
