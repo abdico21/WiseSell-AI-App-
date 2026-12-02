@@ -8,6 +8,7 @@ Flutter mobile foundation for a social-commerce application.
 - Firebase Authentication: email/password registration, sign-in, password reset and sign-out
 - Signed-in workspace landing page
 - Seller product catalog screen with Firestore-backed product listing and draft creation
+- Buyer marketplace with published-product discovery, client-side name/description search, and a read-only product detail view
 - Initial Firestore security rules for user profiles and seller-owned product records
 - Orders denied to mobile clients pending trusted backend implementation
 
