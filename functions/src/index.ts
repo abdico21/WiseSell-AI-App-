@@ -411,7 +411,7 @@ export const chapaPaymentWebhook = onRequest(
     if (verified?.status !== "SUCCESS" ||
         verifiedAmount !== attempt.amountMinor ||
         verified.currency !== attempt.currency ||
-        (verified.merchant_reference && verified.merchant_reference !== merchantReference)) {
+        verified.merchant_reference !== merchantReference) {
       await attemptRef.set({ status: "verification_mismatch", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
       res.status(200).send("Payment not confirmed");
       return;
@@ -426,6 +426,7 @@ export const chapaPaymentWebhook = onRequest(
       if (order.get("status") !== "pending_payment" ||
           !expiry || expiry.toDate().getTime() <= Date.now()) {
         transaction.update(orderRef, {
+          status: "late_payment_review",
           paymentStatus: "late_payment_review",
           latePaymentReference: merchantReference,
           updatedAt: FieldValue.serverTimestamp(),
