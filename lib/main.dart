@@ -6,6 +6,7 @@ import 'features/products/product_catalog_screen.dart';
 import 'features/marketplace/marketplace_screen.dart';
 import 'features/cart/cart_screen.dart';
 import 'features/orders/order_history_screen.dart';
+import 'features/sellers/seller_application_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -255,6 +256,7 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Text('Workspace', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
+            _FeatureTile(icon: Icons.verified_user_outlined, title: 'Seller verification', detail: 'Apply to publish products and receive orders', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SellerApplicationScreen()))),
             _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Manage your product catalog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
             _FeatureTile(icon: Icons.storefront_outlined, title: 'Browse marketplace', detail: 'Discover published products', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
             _FeatureTile(icon: Icons.shopping_cart_outlined, title: 'Shopping cart', detail: 'Review items you want to buy', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
@@ -263,7 +265,7 @@ class HomeScreen extends StatelessWidget {
             const _FeatureTile(icon: Icons.insights_outlined, title: 'Business insights', detail: 'Analytics foundation'),
             const _FeatureTile(icon: Icons.smart_toy_outlined, title: 'AI assistant', detail: 'Assistant integration foundation'),
             const SizedBox(height: 12),
-            const Text('Campaigns, analytics and AI assistant are still UI placeholders. Marketplace checkout is not enabled.',
+            const Text('Campaigns, analytics and AI assistant are still UI placeholders. Checkout creates unpaid orders; payment processing is not connected.',
               style: TextStyle(color: Colors.black54, fontSize: 12)),
           ],
         ),
