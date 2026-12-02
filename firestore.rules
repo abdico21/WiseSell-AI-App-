@@ -44,7 +44,15 @@ service cloud.firestore {
       allow delete: if ownsUser(userId);
     }
 
-    match /orders/{orderId} { allow read, write: if false; }
+    // Orders are server-created. Buyers and the assigned seller may read an order.
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    // Checkout idempotency records and all unrecognized collections are server-only.
+    match /checkoutRequests/{requestId} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }
