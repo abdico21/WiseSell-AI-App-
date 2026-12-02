@@ -7,9 +7,9 @@ Flutter mobile foundation for a social-commerce application.
 - Firebase initialization using native platform configuration
 - Firebase Authentication: email/password registration, sign-in, password reset and sign-out
 - Signed-in workspace landing page
-- Seller product catalog screen with Firestore-backed product listing and draft creation
+- Seller product catalog with Firestore-backed listing, create/edit/delete, draft publishing controls and product photo uploads to Firebase Storage
 - Buyer marketplace with published-product discovery, client-side name/description search, and a read-only product detail view
-- Initial Firestore security rules for user profiles and seller-owned product records
+- Firestore and Storage rules for user profiles, seller-owned products and owner-scoped product images
 - Orders denied to mobile clients pending trusted backend implementation
 
 ## Local setup
@@ -21,7 +21,7 @@ Flutter mobile foundation for a social-commerce application.
 6. Run `flutter pub get`, `flutter analyze`, `flutter test`, then `flutter run`.
 
 ## Firestore
-Review `firestore.rules`, test with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules`. Rules are a starting point, not a security certification.
+Review `firestore.rules` and `storage.rules`, test both with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules,storage`. Rules are a starting point, not a security certification.
 
 ## Not implemented yet
 Product editing/deletion/publishing, checkout, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
