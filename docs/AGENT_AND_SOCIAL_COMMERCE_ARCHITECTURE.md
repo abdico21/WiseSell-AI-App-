@@ -14,7 +14,7 @@ WiseSell is designed around twelve interrelated specialist agents, coordinated t
 
 These are the initial product language targets. Do not silently substitute English or another language when confidence is low. Preserve the original customer message, detect or accept an explicit language preference, and ask for clarification or offer a human handoff when the language cannot be handled reliably. Product copy, order notices, safety messages and consent prompts need human-reviewed translations before production.
 
-## Ten interrelated agents
+## Twelve interrelated agents
 
 1. **Buyer Concierge Agent** — buyer discovery, product questions, multilingual assistance and customer care. Handoffs: Catalog & Merchandising, Orders & Fulfillment, Insights, Quality & Trust.
 2. **Seller Growth Agent** — seller onboarding, store guidance, growth plans and seller support. Handoffs: Catalog & Merchandising, Social Commerce, Insights, Quality & Trust.
@@ -67,7 +67,7 @@ Do not scrape platforms, collect passwords, or simulate user sessions. Use offic
 
 ## Current implementation status
 
-- Added a typed server-side registry for twelve agents, five language codes and eight social channels, including dedicated Digital Marketing, Social Media Marketing, Content Marketing and SEO specialists.
+- Added a typed server-side registry for twelve agents, five language codes and eight social channels, including dedicated Digital Marketing, Social Media Marketing, Content Marketing, SEO, Video Marketing and Audio Marketing specialists.
 - Added authenticated, App Check-enforced callable endpoints:
   - `getWiseSellAgentWorkspace` returns the architecture registry.
   - `routeWiseSellTask` returns a deterministic specialist handoff sequence for a declared task and supported language, including six dedicated marketing task routes.
