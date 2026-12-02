@@ -1,7 +1,7 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 /**
- * WiseSell's ten-agent collaboration contract.
+ * WiseSell's twelve-agent collaboration contract.
  *
  * This module currently exposes routing/configuration metadata. It does not
  * call an LLM or claim that external social accounts are connected.
@@ -85,7 +85,19 @@ export const WISESELL_AGENTS = [
     id: "seo",
     name: "SEO Agent",
     mission: "Keyword research, search intent mapping, on-page SEO recommendations, technical SEO checks and organic-search performance insights.",
-    collaboratesWith: ["content_marketing", "catalog_merchandising", "digital_marketing", "insights_trust"],
+    collaboratesWith: ["content_marketing", "catalog_merchandising", "digital_marketing", "insights_trust", "video_marketing", "audio_marketing"],
+  },
+  {
+    id: "video_marketing",
+    name: "Video Marketing Agent",
+    mission: "Video-first marketing strategy, short-form and long-form concepts, scripts, storyboards, production briefs, platform formatting and video campaign performance coordination.",
+    collaboratesWith: ["content_marketing", "social_media_marketing", "digital_marketing", "seo", "catalog_merchandising", "insights_trust"],
+  },
+  {
+    id: "audio_marketing",
+    name: "Audio Marketing Agent",
+    mission: "Audio-first marketing strategy, podcast and audio-ad concepts, voice scripts, multilingual narration briefs, sonic-brand guidance and audio campaign performance coordination.",
+    collaboratesWith: ["content_marketing", "digital_marketing", "social_media_marketing", "video_marketing", "insights_trust"],
   },
 ] as const;
 
@@ -101,7 +113,9 @@ export type WiseSellTask =
   | "digital_marketing"
   | "social_media_marketing"
   | "content_marketing"
-  | "seo_optimization";
+  | "seo_optimization"
+  | "video_marketing"
+  | "audio_marketing";
 
 const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
   buyer_support: ["buyer_concierge", "catalog_merchandising", "order_fulfillment", "insights_trust"],
@@ -114,6 +128,8 @@ const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
   social_media_marketing: ["social_media_marketing", "social_commerce", "content_marketing", "digital_marketing", "insights_trust"],
   content_marketing: ["content_marketing", "catalog_merchandising", "social_media_marketing", "seo", "digital_marketing"],
   seo_optimization: ["seo", "content_marketing", "catalog_merchandising", "digital_marketing", "insights_trust"],
+  video_marketing: ["video_marketing", "content_marketing", "social_media_marketing", "digital_marketing", "seo", "insights_trust"],
+  audio_marketing: ["audio_marketing", "content_marketing", "digital_marketing", "social_media_marketing", "video_marketing", "insights_trust"],
 };
 
 const LANGUAGE_CODES = new Set<string>(WISESELL_LANGUAGES.map((language) => language.code));
