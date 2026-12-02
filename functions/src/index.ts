@@ -422,12 +422,42 @@ export const chapaPaymentWebhook = onRequest(
       if (!order.exists) throw new Error("Payment references a missing order.");
       if (order.get("paymentStatus") === "paid") return;
       const expiry = order.get("reservationExpiresAt");
-      if (order.get("status") !== "pending_payment" ||
-          !expiry || expiry.toDate().getTime() <= Date.now()) {
+      const orderStatus = order.get("status");
+      const reservationExpired = !expiry || expiry.toDate().getTime() <= Date.now();
+      if (orderStatus !== "pending_payment" || reservationExpired) {
+        // If the scheduled expiry worker has not yet released stock, release it
+        // in this transaction before quarantining the late payment. If the order
+        // is already "expired", that worker has already restored the reservation.
+        let inventoryReleased = false;
+        if (orderStatus === "pending_payment" && reservationExpired) {
+          const items = order.get("items") as Array<Record<string, unknown>>;
+          const tracked = Array.isArray(items) ? items.filter((item) =>
+            item.trackInventory === true && typeof item.productId === "string" &&
+            Number.isInteger(item.quantity) && Number(item.quantity) > 0,
+          ) : [];
+          const productRefs = tracked.map((item) =>
+            db.collection("products").doc(String(item.productId)),
+          );
+          const products = productRefs.length ? await transaction.getAll(...productRefs) : [];
+          tracked.forEach((item, index) => {
+            const product = products[index];
+            if (!product.exists) return;
+            const stock = product.get("stockQuantity");
+            if (!Number.isInteger(stock) || stock < 0) {
+              throw new Error("Cannot safely release inventory for a late payment: product stock is invalid.");
+            }
+            transaction.update(productRefs[index], {
+              stockQuantity: stock + Number(item.quantity),
+              updatedAt: FieldValue.serverTimestamp(),
+            });
+          });
+          inventoryReleased = true;
+        }
         transaction.update(orderRef, {
           status: "late_payment_review",
           paymentStatus: "late_payment_review",
           latePaymentReference: merchantReference,
+          ...(inventoryReleased ? { inventoryReleasedAt: FieldValue.serverTimestamp() } : {}),
           updatedAt: FieldValue.serverTimestamp(),
         });
         transaction.update(attemptRef, {
