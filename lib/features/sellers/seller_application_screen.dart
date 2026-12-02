@@ -33,7 +33,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _busy = true; _error = null; });
     try {
-      await FirebaseFirestore.instance.collection('sellerApplications').doc(uid).create({
+      await FirebaseFirestore.instance.collection('sellerApplications').doc(uid).set({
         'userId': uid,
         'businessName': _businessName.text.trim(),
         'contactName': _contactName.text.trim(),
