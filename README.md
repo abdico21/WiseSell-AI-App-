@@ -6,7 +6,8 @@ Flutter mobile foundation for a social-commerce application.
 - Flutter Material 3 application shell
 - Firebase initialization using native platform configuration
 - Firebase Authentication: email/password registration, sign-in, password reset and sign-out
-- Signed-in workspace landing page with clearly marked placeholder modules
+- Signed-in workspace landing page
+- Seller product catalog screen with Firestore-backed product listing and draft creation
 - Initial Firestore security rules for user profiles and seller-owned product records
 - Orders denied to mobile clients pending trusted backend implementation
 
@@ -22,6 +23,6 @@ Flutter mobile foundation for a social-commerce application.
 Review `firestore.rules`, test with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules`. Rules are a starting point, not a security certification.
 
 ## Not implemented yet
-Product CRUD, checkout, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Product, campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
+Product editing/deletion/publishing, checkout, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
 
 Never place service-account credentials, private keys, payment secrets or AI API keys in the mobile app. Use a trusted backend for privileged operations.
