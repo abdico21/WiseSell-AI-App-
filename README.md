@@ -10,21 +10,23 @@ Flutter mobile foundation for a social-commerce application.
 - Seller product catalog with Firestore-backed listing, create/edit/delete, draft publishing controls and product photo uploads to Firebase Storage
 - Buyer marketplace with published-product discovery, client-side name/description search, product detail view and add-to-cart flow
 - Owner-scoped Firestore shopping cart storing product IDs and quantities only; product prices are re-read from Firestore
-- Firestore and Storage rules for user profiles, seller-owned products and owner-scoped product images
-- Orders denied to mobile clients pending trusted backend implementation
+- Trusted Firebase callable checkout foundation: authenticated order creation, App Check enforcement, current product-price snapshots, seller/currency order grouping, idempotency and cart clearing
+- Firestore and Storage rules for user profiles, seller-owned products, owner-scoped product images and buyer/seller order reads
+- Mobile clients cannot directly create or modify orders
 
 ## Local setup
-1. Install Flutter 3.x and Android Studio.
+1. Install Flutter 3.x, Android Studio, Node.js 20 and Firebase CLI.
 2. From the repository root, run `flutter create . --platforms=android` if the Android platform folder is absent.
 3. Add Firebase Android configuration at `android/app/google-services.json` (never commit it).
 4. Configure the Google Services Gradle plugin for the generated Gradle template.
-5. Enable Email/Password in Firebase Authentication.
+5. Enable Email/Password in Firebase Authentication and configure Firebase App Check for the Android app.
 6. Run `flutter pub get`, `flutter analyze`, `flutter test`, then `flutter run`.
+7. Install backend dependencies with `cd functions && npm install`, then build with `npm run build`.
 
-## Firestore
-Review `firestore.rules` and `storage.rules`, test both with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules,storage`. Rules are a starting point, not a security certification.
+## Firebase deployment
+Review `firestore.rules` and `storage.rules`, test both with the Firebase Emulator Suite, then deploy rules and the callable backend from the repository root with `firebase deploy --only firestore:rules,storage,functions`. The callable enforces App Check, so configure App Check before invoking it.
 
 ## Not implemented yet
-Checkout, order creation, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
+Payment capture/refunds/webhooks, inventory reservation, tax/shipping, buyer/seller order-history screens, push notifications, analytics events, social network integrations and AI orchestration are not implemented. The checkout function creates unpaid order records only. Product search is client-side. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
 
-Never place service-account credentials, private keys, payment secrets or AI API keys in the mobile app. Use a trusted backend for privileged operations.
+Prices in the checkout function are rounded to two decimal places; currency-specific minor-unit handling needs a pricing policy. Never place service-account credentials, private keys, payment secrets or AI API keys in the mobile app. Use a trusted backend for privileged operations.
