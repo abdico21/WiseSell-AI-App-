@@ -1,70 +1,50 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function ownsUser(userId) {
-      return signedIn() && request.auth.uid == userId;
-    }
+    function signedIn() { return request.auth != null; }
+    function ownsUser(userId) { return signedIn() && request.auth.uid == userId; }
 
     function validProduct(data) {
-      return data.keys().hasOnly([
-          'sellerId', 'name', 'description', 'price', 'currency',
-          'imageUrls', 'status', 'createdAt', 'updatedAt'
-        ])
-        && data.sellerId is string
-        && data.name is string
-        && data.name.size() > 0
-        && data.name.size() <= 120
-        && data.description is string
-        && data.description.size() <= 3000
-        && data.price is number
-        && data.price >= 0
-        && data.currency is string
-        && data.currency.size() == 3
-        && data.imageUrls is list
-        && data.imageUrls.size() <= 8
-        && data.status in ['draft', 'active'];
+      return data.keys().hasOnly(['sellerId', 'name', 'description', 'price', 'currency', 'imageUrls', 'status', 'createdAt', 'updatedAt'])
+        && data.sellerId is string && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 3000
+        && data.price is number && data.price >= 0 && data.currency is string && data.currency.size() == 3
+        && data.imageUrls is list && data.imageUrls.size() <= 8 && data.status in ['draft', 'active'];
     }
 
     match /users/{userId} {
       allow read: if ownsUser(userId);
       allow create: if ownsUser(userId)
-        && request.resource.data.keys().hasOnly([
-          'email', 'displayName', 'accountType', 'createdAt', 'updatedAt'
-        ])
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'accountType', 'createdAt', 'updatedAt'])
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.accountType in ['buyer', 'seller'];
       allow update: if ownsUser(userId)
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['displayName', 'updatedAt']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt']);
       allow delete: if false;
     }
 
     match /products/{productId} {
-      allow read: if resource.data.status == 'active'
-        || (signedIn() && resource.data.sellerId == request.auth.uid);
-      allow create: if signedIn()
-        && request.resource.data.sellerId == request.auth.uid
-        && validProduct(request.resource.data);
-      allow update: if signedIn()
-        && resource.data.sellerId == request.auth.uid
-        && request.resource.data.sellerId == resource.data.sellerId
-        && validProduct(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['name', 'description', 'price', 'currency', 'imageUrls', 'status', 'updatedAt']);
+      allow read: if resource.data.status == 'active' || (signedIn() && resource.data.sellerId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid && validProduct(request.resource.data);
+      allow update: if signedIn() && resource.data.sellerId == request.auth.uid
+        && request.resource.data.sellerId == resource.data.sellerId && validProduct(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description', 'price', 'currency', 'imageUrls', 'status', 'updatedAt']);
       allow delete: if signedIn() && resource.data.sellerId == request.auth.uid;
     }
 
-    // Orders must be created and changed by a trusted backend, not mobile clients.
-    match /orders/{orderId} {
-      allow read, write: if false;
+    // Cart documents contain product references and quantities only; clients cannot set trusted prices.
+    match /carts/{userId}/items/{productId} {
+      allow read: if ownsUser(userId);
+      allow create, update: if ownsUser(userId)
+        && request.resource.data.keys().hasOnly(['productId', 'quantity', 'updatedAt'])
+        && request.resource.data.productId == productId
+        && request.resource.data.quantity is int && request.resource.data.quantity >= 1 && request.resource.data.quantity <= 99
+        && exists(/databases/$(database)/documents/products/$(productId))
+        && get(/databases/$(database)/documents/products/$(productId)).data.status == 'active';
+      allow delete: if ownsUser(userId);
     }
 
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /orders/{orderId} { allow read, write: if false; }
+    match /{document=**} { allow read, write: if false; }
   }
 }
