@@ -303,7 +303,6 @@ export const createChapaPaymentSession = onCall(
     const requestSnapshot = await paymentRequestRef.get();
     const amountMinor = requestSnapshot.get("amountMinor") as number;
     const currency = requestSnapshot.get("currency") as string;
-    const orderSnapshot = await orderRef.get();
     const buyerEmail = request.auth?.token.email;
     const body: Record<string, unknown> = {
       amount: amountMinor,
