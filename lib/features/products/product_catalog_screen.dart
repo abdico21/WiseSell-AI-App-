@@ -64,10 +64,10 @@ class ProductCatalogScreen extends StatelessWidget {
                       ));
                       if (confirmed == true) {
                         try {
-                          await doc.reference.delete();
                           for (final url in urls) {
                             try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
                           }
+                          await doc.reference.delete();
                         } on FirebaseException catch (e) {
                           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Delete failed.')));
                         }
@@ -152,23 +152,25 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
           final id = productId ?? FirebaseFirestore.instance.collection('products').doc().id;
           final uploaded = <String>[];
           try {
+            final productRef = FirebaseFirestore.instance.collection('products').doc(id);
+            if (productId == null) {
+              await productRef.set({
+                'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
+                'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
+                'imageUrls': <String>[], 'status': 'draft',
+                'createdAt': FieldValue.serverTimestamp(), 'updatedAt': FieldValue.serverTimestamp(),
+              });
+            }
             for (var i = 0; i < picked.length; i++) {
               final ref = FirebaseStorage.instance.ref('product-images/$sellerId/$id/${DateTime.now().microsecondsSinceEpoch}_$i.jpg');
               final task = await ref.putFile(File(picked[i].path), SettableMetadata(contentType: 'image/jpeg'));
               uploaded.add(await task.ref.getDownloadURL());
             }
-            final data = <String, dynamic>{
+            await productRef.update({
               'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
               'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
-              'imageUrls': [...urls, ...uploaded], 'status': initial?['status'] as String? ?? 'draft',
-              'updatedAt': FieldValue.serverTimestamp(),
-            };
-            if (productId == null) {
-              data['createdAt'] = FieldValue.serverTimestamp();
-              await FirebaseFirestore.instance.collection('products').doc(id).set(data);
-            } else {
-              await FirebaseFirestore.instance.collection('products').doc(id).update(data);
-            }
+              'imageUrls': [...urls, ...uploaded], 'updatedAt': FieldValue.serverTimestamp(),
+            });
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           } on FirebaseException catch (e) {
             for (final url in uploaded) {
