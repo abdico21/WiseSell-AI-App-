@@ -8,7 +8,8 @@ Flutter mobile foundation for a social-commerce application.
 - Firebase Authentication: email/password registration, sign-in, password reset and sign-out
 - Signed-in workspace landing page
 - Seller product catalog with Firestore-backed listing, create/edit/delete, draft publishing controls and product photo uploads to Firebase Storage
-- Buyer marketplace with published-product discovery, client-side name/description search, and a read-only product detail view
+- Buyer marketplace with published-product discovery, client-side name/description search, product detail view and add-to-cart flow
+- Owner-scoped Firestore shopping cart storing product IDs and quantities only; product prices are re-read from Firestore
 - Firestore and Storage rules for user profiles, seller-owned products and owner-scoped product images
 - Orders denied to mobile clients pending trusted backend implementation
 
@@ -24,6 +25,6 @@ Flutter mobile foundation for a social-commerce application.
 Review `firestore.rules` and `storage.rules`, test both with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules,storage`. Rules are a starting point, not a security certification.
 
 ## Not implemented yet
-Product editing/deletion/publishing, checkout, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
+Checkout, order creation, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
 
 Never place service-account credentials, private keys, payment secrets or AI API keys in the mobile app. Use a trusted backend for privileged operations.
