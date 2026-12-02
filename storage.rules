@@ -13,11 +13,17 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/products/$(productId)).data;
     }
 
+    function approvedSeller(sellerId) {
+      return firestore.exists(/databases/(default)/documents/sellerProfiles/$(sellerId))
+        && firestore.get(/databases/(default)/documents/sellerProfiles/$(sellerId)).data.status == 'approved';
+    }
+
     match /product-images/{sellerId}/{productId}/{fileName} {
       allow read: if productExists(productId)
         && (productData(productId).status == 'active' || signedInAs(sellerId));
 
       allow create, update: if signedInAs(sellerId)
+        && approvedSeller(sellerId)
         && productExists(productId)
         && productData(productId).sellerId == request.auth.uid
         && request.resource.size < 5 * 1024 * 1024
