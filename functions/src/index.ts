@@ -258,18 +258,18 @@ export const createChapaPaymentSession = onCall(
       if (!orderSnapshot.exists || orderSnapshot.get("buyerId") !== buyerId) {
         throw new HttpsError("not-found", "Order not found.");
       }
+      const order = orderSnapshot.data()!;
+      const expiry = order.reservationExpiresAt;
+      if (order.status !== "pending_payment" || order.paymentStatus !== "unpaid" ||
+          !expiry || typeof expiry.toDate !== "function" || expiry.toDate().getTime() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "This order is no longer eligible for payment.");
+      }
       if (priorRequest.exists) {
         const prior = priorRequest.data()!;
         return {
           merchantReference: prior.merchantReference as string,
           checkoutUrl: prior.checkoutUrl as string | undefined,
         };
-      }
-      const order = orderSnapshot.data()!;
-      const expiry = order.reservationExpiresAt;
-      if (order.status !== "pending_payment" || order.paymentStatus !== "unpaid" ||
-          !expiry || typeof expiry.toDate !== "function" || expiry.toDate().getTime() <= Date.now()) {
-        throw new HttpsError("failed-precondition", "This order is no longer eligible for payment.");
       }
       const currency = order.currency;
       if (!["ETB", "USD", "UGX", "DJF"].includes(currency)) {
