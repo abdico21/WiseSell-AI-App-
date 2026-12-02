@@ -1,15 +1,27 @@
-# WiseSell AI Flutter Mobile
+# WiseSell AI
 
-A Flutter 3.x mobile foundation for WiseSell AI social commerce.
+Flutter mobile foundation for a social-commerce application.
 
-## Project setup
+## Current implementation
+- Flutter Material 3 application shell
+- Firebase initialization using native platform configuration
+- Firebase Authentication: email/password registration, sign-in, password reset and sign-out
+- Signed-in workspace landing page with clearly marked placeholder modules
+- Initial Firestore security rules for user profiles and seller-owned product records
+- Orders denied to mobile clients pending trusted backend implementation
+
+## Local setup
 1. Install Flutter 3.x and Android Studio.
-2. Generate the Android platform with `flutter create . --platforms=android`.
-3. Run `flutter pub get`.
-4. Place the Firebase Android client configuration at `android/app/google-services.json` (do not commit private service-account credentials).
-5. Follow `FIREBASE_SETUP.md` for Firebase and Android configuration.
-6. Validate with `flutter analyze`, `flutter test`, and a debug build.
+2. From the repository root, run `flutter create . --platforms=android` if the Android platform folder is absent.
+3. Add Firebase Android configuration at `android/app/google-services.json` (never commit it).
+4. Configure the Google Services Gradle plugin for the generated Gradle template.
+5. Enable Email/Password in Firebase Authentication.
+6. Run `flutter pub get`, `flutter analyze`, `flutter test`, then `flutter run`.
 
-The Firebase project is `wisesell-ai-app` and the Android application ID is `wisesell.ai.app`. Firebase Console providers, Storage rules, messaging, analytics consent, and backend authorization still require configuration and testing. Never embed OpenAI keys, service-account private keys, or backend secrets in the mobile app.
+## Firestore
+Review `firestore.rules`, test with the Firebase Emulator Suite, then deploy with `firebase deploy --only firestore:rules`. Rules are a starting point, not a security certification.
 
-This repository foundation is not yet a complete or production-validated marketplace.
+## Not implemented yet
+Product CRUD, checkout, payments, push notifications, analytics events, social network integrations and AI orchestration are not implemented. Product, campaign, analytics and AI tiles are UI placeholders. No build or automated tests have been run in this environment.
+
+Never place service-account credentials, private keys, payment secrets or AI API keys in the mobile app. Use a trusted backend for privileged operations.
