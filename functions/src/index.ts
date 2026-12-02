@@ -74,6 +74,7 @@ export const createCheckoutOrders = onCall(
         return { orderIds: savedOrderIds as string[], repeated: true };
       }
 
+      const sellerIds = new Set<string>();
       const snapshots = await transaction.getAll(...productRefs, ...cartRefs);
       const productSnapshots = snapshots.slice(0, productRefs.length);
       const cartSnapshots = snapshots.slice(productRefs.length);
@@ -99,6 +100,7 @@ export const createCheckoutOrders = onCall(
             product.sellerId === buyerId) {
           throw new HttpsError("failed-precondition", "A product is no longer available for purchase.");
         }
+        sellerIds.add(product.sellerId);
         if (typeof product.name !== "string" || typeof product.price !== "number" ||
             !Number.isFinite(product.price) || product.price < 0 ||
             typeof product.currency !== "string" || !/^[A-Z]{3}$/.test(product.currency)) {
@@ -121,6 +123,14 @@ export const createCheckoutOrders = onCall(
         group.subtotal = money(group.subtotal + lineTotal);
         groups.set(groupKey, group);
       });
+
+      const sellerProfileRefs = [...sellerIds].map((sellerId) =>
+        db.collection("sellerProfiles").doc(sellerId),
+      );
+      const sellerProfiles = await transaction.getAll(...sellerProfileRefs);
+      if (sellerProfiles.some((profile) => !profile.exists || profile.get("status") !== "approved")) {
+        throw new HttpsError("failed-precondition", "A seller is not currently approved to receive orders.");
+      }
 
       const orderIds: string[] = [];
       for (const group of groups.values()) {
