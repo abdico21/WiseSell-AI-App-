@@ -1,7 +1,7 @@
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 /**
- * WiseSell's six-agent collaboration contract.
+ * WiseSell's ten-agent collaboration contract.
  *
  * This module currently exposes routing/configuration metadata. It does not
  * call an LLM or claim that external social accounts are connected.
@@ -61,7 +61,31 @@ export const WISESELL_AGENTS = [
     id: "insights_trust",
     name: "Insights, Quality & Trust Agent",
     mission: "Business analytics, quality checks, fraud/safety signals and human escalation.",
-    collaboratesWith: ["buyer_concierge", "seller_growth", "social_commerce", "order_fulfillment"],
+    collaboratesWith: ["buyer_concierge", "seller_growth", "social_commerce", "order_fulfillment", "digital_marketing", "social_media_marketing", "content_marketing", "seo"],
+  },
+  {
+    id: "digital_marketing",
+    name: "Digital Marketing Agent",
+    mission: "Digital growth strategy, audience segmentation, channel mix, campaign planning and cross-channel performance coordination.",
+    collaboratesWith: ["seller_growth", "social_media_marketing", "content_marketing", "seo", "insights_trust"],
+  },
+  {
+    id: "social_media_marketing",
+    name: "Social Media Marketing Agent",
+    mission: "Platform-specific social strategies, publishing calendars, community engagement and social campaign optimization across connected channels.",
+    collaboratesWith: ["social_commerce", "digital_marketing", "content_marketing", "catalog_merchandising", "insights_trust"],
+  },
+  {
+    id: "content_marketing",
+    name: "Content Marketing Agent",
+    mission: "Content strategy, product storytelling, campaign copy briefs, editorial calendars and multilingual content workflows.",
+    collaboratesWith: ["catalog_merchandising", "social_media_marketing", "digital_marketing", "seo", "seller_growth"],
+  },
+  {
+    id: "seo",
+    name: "SEO Agent",
+    mission: "Keyword research, search intent mapping, on-page SEO recommendations, technical SEO checks and organic-search performance insights.",
+    collaboratesWith: ["content_marketing", "catalog_merchandising", "digital_marketing", "insights_trust"],
   },
 ] as const;
 
@@ -73,7 +97,11 @@ export type WiseSellTask =
   | "product_catalog"
   | "social_campaign"
   | "order_tracking"
-  | "business_insights";
+  | "business_insights"
+  | "digital_marketing"
+  | "social_media_marketing"
+  | "content_marketing"
+  | "seo_optimization";
 
 const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
   buyer_support: ["buyer_concierge", "catalog_merchandising", "order_fulfillment", "insights_trust"],
@@ -82,6 +110,10 @@ const TASK_ROUTES: Record<WiseSellTask, WiseSellAgentId[]> = {
   social_campaign: ["social_commerce", "catalog_merchandising", "seller_growth", "insights_trust"],
   order_tracking: ["order_fulfillment", "buyer_concierge", "insights_trust"],
   business_insights: ["insights_trust", "seller_growth", "social_commerce", "catalog_merchandising"],
+  digital_marketing: ["digital_marketing", "seller_growth", "social_media_marketing", "content_marketing", "seo", "insights_trust"],
+  social_media_marketing: ["social_media_marketing", "social_commerce", "content_marketing", "digital_marketing", "insights_trust"],
+  content_marketing: ["content_marketing", "catalog_merchandising", "social_media_marketing", "seo", "digital_marketing"],
+  seo_optimization: ["seo", "content_marketing", "catalog_merchandising", "digital_marketing", "insights_trust"],
 };
 
 const LANGUAGE_CODES = new Set<string>(WISESELL_LANGUAGES.map((language) => language.code));
