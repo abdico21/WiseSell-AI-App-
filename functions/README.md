@@ -12,6 +12,8 @@ The createCheckoutOrders callable:
 - Decrements available stock for products with `trackInventory: true` in the same transaction as order creation.
 - Sets a 30-minute `reservationExpiresAt` timestamp on each order.
 - Exports `expireUnpaidOrders`, a scheduled function that marks unpaid orders expired and restores their reserved quantities atomically.
+- Exports `createChapaPaymentSession` to initialize Chapa v2 hosted checkout using a server-only Firebase secret.
+- Exports `chapaPaymentWebhook` to authenticate the raw-body HMAC signature, verify payment directly with Chapa, and mark orders paid only after matching amount, currency and merchant reference.
 - Clears checked-out cart items and records an idempotency key in the same transaction.
 - Rejects direct client order writes through Firestore rules.
 
@@ -31,3 +33,4 @@ The createCheckoutOrders callable:
 - Prices are rounded to two decimal places. Currency-specific minor-unit handling, tax and shipping need a defined pricing policy.
 - The callable accepts at most 20 distinct products per checkout.
 - Configure App Check before production use.
+\nFor Chapa merchant setup, Firebase secret configuration, webhook registration and payment test cases, follow [`CHAPA_SETUP.md`](./CHAPA_SETUP.md).\n
