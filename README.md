@@ -7,12 +7,14 @@ Flutter mobile foundation for a social-commerce application.
 - Firebase initialization using native platform configuration
 - Firebase Authentication: email/password registration, sign-in, password reset and sign-out
 - Signed-in workspace landing page
+- Seller verification application flow with immutable user submissions and administrator-controlled approval
 - Seller product catalog with Firestore-backed listing, create/edit/delete, draft publishing controls and product photo uploads to Firebase Storage
 - Buyer marketplace with published-product discovery, client-side name/description search, product detail view and add-to-cart flow
 - Owner-scoped Firestore shopping cart storing product IDs and quantities only; product prices are re-read from Firestore
 - Trusted Firebase callable checkout: authenticated mobile invocation, Android Play Integrity App Check initialization, current product-price snapshots, seller/currency order grouping, idempotency and cart clearing
 - Buyer purchase and seller sales history with order detail expansion and status display
-- Firestore and Storage rules for user profiles, seller-owned products, owner-scoped product images and buyer/seller order reads
+- Firestore and Storage rules for user profiles, seller-owned products, approved-seller publishing and image uploads, seller applications, owner-scoped product images and buyer/seller order reads
+- Checkout backend verifies seller approval before creating orders
 - Mobile clients cannot directly create or modify orders
 
 ## Local setup
@@ -23,6 +25,15 @@ Flutter mobile foundation for a social-commerce application.
 5. Enable Email/Password in Firebase Authentication and register the Android app with Firebase App Check, configure Play Integrity, and add required signing fingerprints.
 6. Run `flutter pub get`, `flutter analyze`, `flutter test`, then `flutter run`.
 7. Install backend dependencies with `cd functions && npm install`, then build with `npm run build`.
+
+## Seller approval workflow
+1. A signed-in user submits one seller application at `sellerApplications/{uid}`. The application is readable by its owner and cannot be edited or deleted by the mobile client.
+2. An administrator reviews the application outside the mobile app.
+3. To approve a seller, an administrator creates `sellerProfiles/{uid}` with at least `{ status: 'approved', approvedAt: <server timestamp> }` using a trusted Firebase Admin SDK or Firebase Console.
+4. The administrator may update the application document status to `approved` for the applicant's status screen. Client rules prohibit changing this document.
+5. Product creation, publishing and new image uploads require an approved `sellerProfiles` record. Checkout also rejects orders from sellers without approval.
+
+Existing sellers must be provisioned in `sellerProfiles` before they can create products, publish drafts or upload new product images after these rules are deployed. Never let the mobile client write seller profile approval records.
 
 ## Firebase deployment
 Review `firestore.rules` and `storage.rules`, test both with the Firebase Emulator Suite, then deploy rules and the callable backend from the repository root with `firebase deploy --only firestore:rules,storage,functions`. The callable enforces App Check, so configure App Check before invoking it.
