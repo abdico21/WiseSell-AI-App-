@@ -1,0 +1,50 @@
+name: WiseSell CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/flutter-firebase-foundation
+  pull_request:
+    branches:
+      - main
+      - feature/flutter-firebase-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter analyze and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+      - name: Analyze Flutter project
+        run: flutter analyze
+      - name: Run Flutter tests when present
+        run: |
+          if [ -d test ]; then
+            flutter test
+          else
+            echo "No Flutter test directory exists yet; test execution skipped."
+          fi
+
+  functions:
+    name: Firebase Functions TypeScript build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install backend dependencies
+        working-directory: functions
+        run: npm install
+      - name: Compile Firebase Functions
+        working-directory: functions
+        run: npm run build
