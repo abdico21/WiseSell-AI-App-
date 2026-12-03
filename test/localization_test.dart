@@ -23,6 +23,14 @@ void main() {
       expect(strings.shoppingCart, isNotEmpty, reason: locale.languageCode);
       expect(strings.orders, isNotEmpty, reason: locale.languageCode);
       expect(strings.paymentConfirmation, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiChooseWorkflow, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiResponseLanguage, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiMessageHint, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiAskButton, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiResponseTitle, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiHandoffTitle, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiTaskBuyer, isNotEmpty, reason: locale.languageCode);
+      expect(strings.aiTaskAudio, isNotEmpty, reason: locale.languageCode);
       expect(strings.stockLabel(5), contains('5'), reason: locale.languageCode);
       expect(strings.checkoutSuccess(1), isNotEmpty, reason: locale.languageCode);
       expect(strings.paymentStartError('network'), contains('network'), reason: locale.languageCode);
