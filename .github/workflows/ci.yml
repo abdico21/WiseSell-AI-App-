@@ -17,6 +17,8 @@ jobs:
   flutter:
     name: Flutter analyze and tests
     runs-on: ubuntu-latest
+    env:
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install Flutter stable SDK
@@ -28,8 +30,6 @@ jobs:
         run: flutter pub get
       - name: Configure Firebase Android client (when repository secret is set)
         if: env.GOOGLE_SERVICES_JSON != ''
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
           python3 - <<'PY'
