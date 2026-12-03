@@ -171,5 +171,9 @@
   "markShipped": "ከም ዝተላእከ ምልክት ግበር",
   "markDelivered": "ከም ዝተረከበ ምልክት ግበር",
   "updatingOrder": "ትእዛዝ ይሕደስ ኣሎ…",
-  "fulfillmentUpdateFailed": "ኩነታት ትእዛዝ ምሕዳስ ኣይተኻእለን።"
+  "fulfillmentUpdateFailed": "ኩነታት ትእዛዝ ምሕዳስ ኣይተኻእለን።",
+  "shipmentCarrier": "ናይ መጎዓዝያ ኩባንያ",
+  "trackingNumber": "ቁጽሪ መከታተሊ",
+  "shipmentDetailsTitle": "ዝርዝር መጎዓዝያ",
+  "shipmentDetailsOptional": "ዝርዝር መጎዓዝያ ወስኽ (ኣማራጺ)"
 }
