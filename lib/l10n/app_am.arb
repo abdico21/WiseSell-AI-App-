@@ -171,5 +171,9 @@
   "markShipped": "እንደተላከ ምልክት አድርግ",
   "markDelivered": "እንደተረከበ ምልክት አድርግ",
   "updatingOrder": "ትዕዛዙ በማዘመን ላይ…",
-  "fulfillmentUpdateFailed": "የትዕዛዙን ሁኔታ ማዘመን አልተቻለም።"
+  "fulfillmentUpdateFailed": "የትዕዛዙን ሁኔታ ማዘመን አልተቻለም።",
+  "shipmentCarrier": "የማጓጓዣ ኩባንያ",
+  "trackingNumber": "የክትትል ቁጥር",
+  "shipmentDetailsTitle": "የማጓጓዣ ዝርዝሮች",
+  "shipmentDetailsOptional": "የማጓጓዣ ዝርዝሮችን ያክሉ (አማራጭ)"
 }
