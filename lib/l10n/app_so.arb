@@ -167,5 +167,9 @@
   "aiTaskContent": "Suuqgeynta nuxurka",
   "aiTaskSeo": "Hagaajinta SEO",
   "aiTaskVideo": "Suuqgeynta muuqaalka",
-  "aiTaskAudio": "Suuqgeynta codka"
+  "aiTaskAudio": "Suuqgeynta codka",
+  "markShipped": "Ku calaamadee in la diray",
+  "markDelivered": "Ku calaamadee in la gaarsiiyey",
+  "updatingOrder": "Dalabka waa la cusboonaysiinayaa…",
+  "fulfillmentUpdateFailed": "Lama cusboonaysiin karin xaaladda dalabka."
 }
