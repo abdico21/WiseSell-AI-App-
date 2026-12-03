@@ -167,5 +167,9 @@
   "aiTaskContent": "የይዘት ግብይት",
   "aiTaskSeo": "የፍለጋ ሞተር ማመቻቸት",
   "aiTaskVideo": "የቪዲዮ ግብይት",
-  "aiTaskAudio": "የድምጽ ግብይት"
+  "aiTaskAudio": "የድምጽ ግብይት",
+  "markShipped": "እንደተላከ ምልክት አድርግ",
+  "markDelivered": "እንደተረከበ ምልክት አድርግ",
+  "updatingOrder": "ትዕዛዙ በማዘመን ላይ…",
+  "fulfillmentUpdateFailed": "የትዕዛዙን ሁኔታ ማዘመን አልተቻለም።"
 }
