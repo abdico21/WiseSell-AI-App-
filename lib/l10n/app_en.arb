@@ -171,5 +171,9 @@
   "markShipped": "Mark as shipped",
   "markDelivered": "Mark as delivered",
   "updatingOrder": "Updating order…",
-  "fulfillmentUpdateFailed": "Could not update order status."
+  "fulfillmentUpdateFailed": "Could not update order status.",
+  "shipmentCarrier": "Shipping carrier",
+  "trackingNumber": "Tracking number",
+  "shipmentDetailsTitle": "Shipment details",
+  "shipmentDetailsOptional": "Add shipment details (optional)"
 }
