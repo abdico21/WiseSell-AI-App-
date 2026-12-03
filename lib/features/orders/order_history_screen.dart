@@ -15,6 +15,7 @@ class OrderHistoryScreen extends StatefulWidget {
 class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   bool _selling = false;
   String? _payingOrderId;
+  String? _updatingOrderId;
   final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
@@ -54,6 +55,35 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   String _shortId(Object? value) {
     final text = value?.toString() ?? '';
     return text.length <= 8 ? text : text.substring(0, 8);
+  }
+
+  Future<void> _advanceOrder(String orderId, String status) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _updatingOrderId = orderId);
+    try {
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('updateSellerOrderStatus')
+          .call({'orderId': orderId, 'status': status});
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(status == 'shipped' ? l10n.markShipped : l10n.markDelivered)),
+        );
+      }
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? l10n.fulfillmentUpdateFailed)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.fulfillmentUpdateFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _updatingOrderId = null);
+    }
   }
 
   @override
@@ -111,6 +141,25 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           subtitle: Text(l10n.quantityLabel((raw['quantity'] as num?)?.toInt() ?? 0)),
                           trailing: Text('$currency ${(raw['lineTotal'] as num?)?.toStringAsFixed(2) ?? '0.00'}'),
                         ),
+                    if (_selling && data['paymentStatus'] == 'paid' &&
+                        (data['status'] == 'processing' || data['status'] == 'shipped'))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _updatingOrderId == doc.id ? null : () => _advanceOrder(
+                              doc.id, data['status'] == 'processing' ? 'shipped' : 'delivered',
+                            ),
+                            icon: _updatingOrderId == doc.id
+                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.local_shipping_outlined),
+                            label: Text(_updatingOrderId == doc.id
+                                ? l10n.updatingOrder
+                                : data['status'] == 'processing' ? l10n.markShipped : l10n.markDelivered),
+                          ),
+                        ),
+                      ),
                     if (!_selling && data['status'] == 'pending_payment' && data['paymentStatus'] == 'unpaid')
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
