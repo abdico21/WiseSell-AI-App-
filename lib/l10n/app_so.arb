@@ -175,5 +175,19 @@
   "shipmentCarrier": "Shirkadda rarista",
   "trackingNumber": "Lambarka raadraaca",
   "shipmentDetailsTitle": "Faahfaahinta rarista",
-  "shipmentDetailsOptional": "Ku dar faahfaahinta rarista (ikhtiyaari)"
+  "shipmentDetailsOptional": "Ku dar faahfaahinta rarista (ikhtiyaari)",
+  "reportOrderIssue": "Soo sheeg dhibaatada dalabka",
+  "issueType": "Nooca dhibaatada",
+  "deliveryDelay": "Dib u dhaca gaarsiinta",
+  "damagedItem": "Badeeco dhaawacantay",
+  "missingItem": "Badeeco maqan",
+  "wrongItem": "Badeeco khaldan",
+  "buyerUnavailable": "Iibsadaha lama heli karo",
+  "addressProblem": "Dhibaatada cinwaanka",
+  "otherIssue": "Kale",
+  "describeIssue": "Sharax dhibaatada (ugu yaraan 10 xaraf)",
+  "submitReport": "Gudbi warbixinta",
+  "submittingReport": "Warbixinta waa la gudbinayaa…",
+  "issueReportSubmitted": "Warbixinta dhibaatada waxaa loo diray dib-u-eegis.",
+  "issueReportFailed": "Lama gudbin karin warbixinta dhibaatada."
 }
