@@ -14,7 +14,7 @@ The createCheckoutOrders callable:
 - Exports `expireUnpaidOrders`, a scheduled function that marks unpaid orders expired and restores their reserved quantities atomically.
 - Exports `createChapaPaymentSession` to initialize Chapa v2 hosted checkout using a server-only Firebase secret.
 - Exports `chapaPaymentWebhook` to authenticate the raw-body HMAC signature, verify payment directly with Chapa, and mark orders paid only after matching amount, currency and merchant reference.
-- Exports `updateSellerOrderStatus`, an authenticated and App Check-enforced callable that lets only the assigned seller advance a paid order from `processing` to `shipped` and from `shipped` to `delivered`.
+- Exports `updateSellerOrderStatus`, an authenticated and App Check-enforced callable that lets only the assigned seller advance a paid order from `processing` to `shipped` and from `shipped` to `delivered`. The shipped transition accepts optional carrier and tracking details after server-side validation.
 - Exports `runWiseSellSupervisor`, a text-only OpenAI Responses API callable that applies the twelve-agent handoff plan and requires authentication plus App Check.
 - Clears checked-out cart items and records an idempotency key in the same transaction.
 - Rejects direct client order writes through Firestore rules.
