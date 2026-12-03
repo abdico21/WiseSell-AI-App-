@@ -21,7 +21,7 @@ Flutter mobile foundation for a social-commerce application.
 - Initial five-language registry for Amharic, Afaan Oromo, Tigrinya, Somali and Afar
 - Eight-channel social-commerce registry for WhatsApp, Telegram, TikTok, Facebook, Instagram, X/Twitter, LinkedIn and YouTube
 - Buyer purchase and seller sales history with order detail expansion and status display
-- Seller fulfillment controls for paid orders, with server-enforced `processing` → `shipped` → `delivered` transitions and seller ownership checks
+- Seller fulfillment controls for paid orders, with server-enforced `processing` → `shipped` → `delivered` transitions, seller ownership checks and optional buyer-visible carrier/tracking details
 - Firestore and Storage rules for user profiles, seller-owned products, approved-seller publishing and image uploads, seller applications, owner-scoped product images and buyer/seller order reads
 - Checkout backend verifies seller approval before creating orders
 - Mobile clients cannot directly create or modify orders
