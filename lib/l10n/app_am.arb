@@ -217,5 +217,19 @@
   "adminIssue": "ችግር",
   "adminOrder": "ትዕዛዝ",
   "adminSeller": "ሻጭ",
-  "adminBuyer": "ገዢ"
+  "adminBuyer": "ገዢ",
+  "sellerReviewTitle": "የሻጭ ማረጋገጫ ግምገማ",
+  "pendingSellerApplications": "በመጠባበቅ ላይ ያሉ የሻጭ ማመልከቻዎች",
+  "noPendingSellerApplications": "በመጠባበቅ ላይ ያለ የሻጭ ማመልከቻ የለም።",
+  "couldNotLoadSellerApplications": "የሻጭ ማመልከቻዎችን መጫን አልተቻለም።",
+  "approveSeller": "ሻጩን አጽድቅ",
+  "rejectSeller": "ሻጩን ውድቅ አድርግ",
+  "sellerReviewNote": "የግምገማ ማስታወሻ (10–1000 ቁምፊዎች)",
+  "sellerApplicationApproved": "የሻጭ ማመልከቻ ጸድቋል።",
+  "sellerApplicationRejected": "የሻጭ ማመልከቻ ውድቅ ተደርጓል።",
+  "sellerApplicationReviewFailed": "የሻጭ ማመልከቻን ማዘመን አልተቻለም።",
+  "applicantDetails": "የአመልካች ዝርዝሮች",
+  "sellerPhoneLabel": "ስልክ",
+  "sellerCountryLabel": "አገር",
+  "sellerDescriptionLabel": "የንግድ መግለጫ"
 }
