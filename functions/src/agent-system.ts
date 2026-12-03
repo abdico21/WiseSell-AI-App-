@@ -154,7 +154,7 @@ export function extractOpenAIOutputText(payload: unknown): string {
       const text = part as { type?: unknown; text?: unknown };
       return text.type === "output_text" && typeof text.text === "string" ? [text.text] : [];
     });
-  }).join("\\n").trim();
+  }).join("\n").trim();
 }
 
 /**
