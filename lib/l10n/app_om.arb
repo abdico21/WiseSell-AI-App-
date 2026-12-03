@@ -171,5 +171,9 @@
   "markShipped": "Ergameera jechuun mallatteessi",
   "markDelivered": "Geessifame jechuun mallatteessi",
   "updatingOrder": "Ajaja haaromsaa jira…",
-  "fulfillmentUpdateFailed": "Haala ajajaa haaromsuun hin danda'amne."
+  "fulfillmentUpdateFailed": "Haala ajajaa haaromsuun hin danda'amne.",
+  "shipmentCarrier": "Dhaabbata geejjibaa",
+  "trackingNumber": "Lakkoofsa hordoffii",
+  "shipmentDetailsTitle": "Odeeffannoo geejjibaa",
+  "shipmentDetailsOptional": "Odeeffannoo geejjibaa dabali (filannoo)"
 }
