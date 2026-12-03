@@ -11,6 +11,7 @@ import 'features/marketplace/marketplace_screen.dart';
 import 'features/cart/cart_screen.dart';
 import 'features/orders/order_history_screen.dart';
 import 'features/sellers/seller_application_screen.dart';
+import 'features/ai/ai_assistant_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -395,7 +396,7 @@ class HomeScreen extends StatelessWidget {
             _FeatureTile(icon: Icons.receipt_long_outlined, title: l10n.orders, detail: l10n.ordersDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
             _FeatureTile(icon: Icons.campaign_outlined, title: l10n.socialCampaigns, detail: l10n.campaignsDetail),
             _FeatureTile(icon: Icons.insights_outlined, title: l10n.businessInsights, detail: l10n.insightsDetail),
-            _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail),
+            _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantScreen()))),
             const SizedBox(height: 12),
             Text(l10n.placeholderNotice,
               style: TextStyle(color: Colors.black54, fontSize: 12)),
