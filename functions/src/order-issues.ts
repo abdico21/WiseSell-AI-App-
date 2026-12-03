@@ -21,3 +21,14 @@ export function parseOrderIssue(
   if (normalizedMessage.length < 10 || normalizedMessage.length > 1000) return null;
   return { category: category as OrderIssueCategory, message: normalizedMessage };
 }
+
+export function canTransitionOrderIssue(currentStatus: unknown, nextStatus: unknown): boolean {
+  return (currentStatus === "open" && nextStatus === "under_review") ||
+    (currentStatus === "under_review" && nextStatus === "resolved");
+}
+
+export function parseResolutionNote(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const note = value.trim();
+  return note.length >= 10 && note.length <= 1000 ? note : null;
+}
