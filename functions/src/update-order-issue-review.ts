@@ -1,4 +1,4 @@
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { DocumentSnapshot, FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { canTransitionOrderIssue, parseResolutionNote } from "./order-issues.js";
 
@@ -26,7 +26,7 @@ export const updateOrderIssueReview = onCall(
     const db = getFirestore();
     const issueRef = db.collection("orderIssues").doc(issueId);
     const eventRef = issueRef.collection("events").doc();
-    return db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction: Transaction) => {
       const issue = await transaction.get(issueRef);
       if (!issue.exists) throw new HttpsError("not-found", "Order issue not found.");
       const currentStatus = issue.get("status");
