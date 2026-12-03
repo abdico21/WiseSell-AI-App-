@@ -114,7 +114,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
         if (access.data != true) {
           return Scaffold(
             appBar: AppBar(title: Text(l10n.adminReviewTitle)),
-            body: const Center(
+            body: Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(l10n.adminAccessRequired),
@@ -129,7 +129,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(value: 'active', label: Text(l10n.activeIssues)),
                     ButtonSegment(value: 'all', label: Text(l10n.allIssues)),
                   ],
@@ -210,8 +210,7 @@ Buyer: ${data['buyerId'] ?? '—'}'),
                                               contentPadding: EdgeInsets.zero,
                                               leading: const Icon(Icons.history),
                                               title: Text(_label(item['action'] as String? ?? 'review')),
-                                              subtitle: Text('${item['note'] ?? ''}
-${item['actorId'] ?? ''} • $when'),
+                                              subtitle: Text('${item['note'] ?? ''}\n${item['actorId'] ?? ''} • $when'),
                                             );
                                           }).toList(),
                                         );
