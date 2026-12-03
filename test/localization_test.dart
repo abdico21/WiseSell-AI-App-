@@ -21,6 +21,9 @@ void main() {
       expect(strings.shoppingCart, isNotEmpty, reason: locale.languageCode);
       expect(strings.orders, isNotEmpty, reason: locale.languageCode);
       expect(strings.paymentConfirmation, isNotEmpty, reason: locale.languageCode);
+      expect(strings.stockLabel(5), contains('5'), reason: locale.languageCode);
+      expect(strings.checkoutSuccess(1), isNotEmpty, reason: locale.languageCode);
+      expect(strings.paymentStartError('network'), contains('network'), reason: locale.languageCode);
     }
   });
 }
