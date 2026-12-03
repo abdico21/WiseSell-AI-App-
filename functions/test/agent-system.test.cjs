@@ -67,7 +67,7 @@ test("extracts assistant text and ignores non-message response items", () => {
     ] },
     { type: "message", content: [{ type: "output_text", text: "continued" }] },
   ] };
-  assert.equal(extractOpenAIOutputText(payload), "WiseSell answer\\ncontinued");
+  assert.equal(extractOpenAIOutputText(payload), "WiseSell answer\ncontinued");
   assert.equal(extractOpenAIOutputText({ output: [] }), "");
   assert.equal(extractOpenAIOutputText(null), "");
 });
