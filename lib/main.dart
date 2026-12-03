@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_localizations.dart';
@@ -53,9 +54,9 @@ class _WiseSellAppState extends State<WiseSellApp> {
       supportedLocales: const [Locale('en'), Locale('am'), Locale('om'), Locale('ti'), Locale('so'), Locale('aa')],
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        _FallbackMaterialLocalizationsDelegate(),
+        _FallbackWidgetsLocalizationsDelegate(),
+        _FallbackCupertinoLocalizationsDelegate(),
       ],
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -79,6 +80,64 @@ class _WiseSellAppState extends State<WiseSellApp> {
       home: AuthGate(onLocaleChanged: _changeLocale, currentLocale: _locale),
     );
   }
+}
+
+
+class _FallbackMaterialLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FallbackMaterialLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) {
+    final resolved = GlobalMaterialLocalizations.delegate.isSupported(locale)
+        ? locale
+        : const Locale('en');
+    return GlobalMaterialLocalizations.delegate.load(resolved);
+  }
+
+  @override
+  bool shouldReload(_FallbackMaterialLocalizationsDelegate old) => false;
+}
+
+class _FallbackWidgetsLocalizationsDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _FallbackWidgetsLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) {
+    final resolved = GlobalWidgetsLocalizations.delegate.isSupported(locale)
+        ? locale
+        : const Locale('en');
+    return GlobalWidgetsLocalizations.delegate.load(resolved);
+  }
+
+  @override
+  bool shouldReload(_FallbackWidgetsLocalizationsDelegate old) => false;
+}
+
+class _FallbackCupertinoLocalizationsDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _FallbackCupertinoLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) {
+    final resolved = GlobalCupertinoLocalizations.delegate.isSupported(locale)
+        ? locale
+        : const Locale('en');
+    return GlobalCupertinoLocalizations.delegate.load(resolved);
+  }
+
+  @override
+  bool shouldReload(_FallbackCupertinoLocalizationsDelegate old) => false;
 }
 
 class AuthGate extends StatelessWidget {
