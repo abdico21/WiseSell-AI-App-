@@ -209,7 +209,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           ),
                         ),
                       ),
-                    if (!_selling && data['status'] == 'shipped' &&
+                    if (!_selling && (data['status'] == 'shipped' || data['status'] == 'delivered') &&
                         (data['shipmentCarrier'] is String || data['trackingNumber'] is String))
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
