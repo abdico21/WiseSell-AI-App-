@@ -16,6 +16,12 @@ void main() {
     for (final locale in locales) {
       final strings = await AppLocalizations.delegate.load(locale);
       expect(strings.languageName, isNotEmpty, reason: locale.languageCode);
+      expect(strings.signInSubtitle, isNotEmpty, reason: locale.languageCode);
+      expect(strings.emailAddress, isNotEmpty, reason: locale.languageCode);
+      expect(strings.createAccount, isNotEmpty, reason: locale.languageCode);
+      expect(strings.commandCenter, isNotEmpty, reason: locale.languageCode);
+      expect(strings.assistantDetail, isNotEmpty, reason: locale.languageCode);
+      expect(strings.placeholderNotice, isNotEmpty, reason: locale.languageCode);
       expect(strings.myProducts, isNotEmpty, reason: locale.languageCode);
       expect(strings.sellerVerificationTitle, isNotEmpty, reason: locale.languageCode);
       expect(strings.submitApplication, isNotEmpty, reason: locale.languageCode);
