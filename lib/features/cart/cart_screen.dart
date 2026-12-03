@@ -59,7 +59,7 @@ class _CartScreenState extends State<CartScreen> {
           title: Text(l10n.ordersCreated),
           content: Text(l10n.checkoutSuccess(ids.length)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.continue)),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.continueLabel)),
             FilledButton(onPressed: () {
               Navigator.pop(dialogContext);
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()));
@@ -117,7 +117,7 @@ class _CartScreenState extends State<CartScreen> {
               icon: _checkingOut
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.lock_outline),
-              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueCheckout),
+              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueLabelCheckout),
             ),
           ],
         );
