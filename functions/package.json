@@ -2,13 +2,15 @@
   "name": "wisesell-functions",
   "private": true,
   "main": "lib/index.js",
-  "engines": { "node": "20" },
+  "engines": {
+    "node": "20"
+  },
   "scripts": {
     "build": "tsc",
     "serve": "npm run build && firebase emulators:start --only functions,firestore",
     "deploy": "npm run build && firebase deploy --only functions",
     "lint": "tsc --noEmit",
-    "test": "npm run build && node --test test/*.test.cjs",
+    "test": "npm run build && node --test $(find test -maxdepth 1 -type f -name '*.test.cjs' ! -name 'security-rules.test.cjs' -print)",
     "test:security": "firebase emulators:exec --config ../firebase.json --project demo-wisesell-rules --only firestore,storage \"node --test test/security-rules.test.cjs\""
   },
   "dependencies": {
