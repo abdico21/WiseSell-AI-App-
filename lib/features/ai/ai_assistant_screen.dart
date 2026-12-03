@@ -10,19 +10,35 @@ class AiAssistantScreen extends StatefulWidget {
 }
 
 class _AiAssistantScreenState extends State<AiAssistantScreen> {
+  String _taskLabel(AppLocalizations l10n, String key) => switch (key) {
+    'buyer' => l10n.aiTaskBuyer,
+    'seller' => l10n.aiTaskSeller,
+    'catalog' => l10n.aiTaskCatalog,
+    'social' => l10n.aiTaskSocial,
+    'orders' => l10n.aiTaskOrders,
+    'insights' => l10n.aiTaskInsights,
+    'digital' => l10n.aiTaskDigital,
+    'socialMedia' => l10n.aiTaskSocialMedia,
+    'content' => l10n.aiTaskContent,
+    'seo' => l10n.aiTaskSeo,
+    'video' => l10n.aiTaskVideo,
+    'audio' => l10n.aiTaskAudio,
+    _ => key,
+  };
+
   static const _tasks = <String, String>{
-    'buyer_support': 'Buyer support',
-    'seller_onboarding': 'Seller onboarding',
-    'product_catalog': 'Product catalog',
-    'social_campaign': 'Social campaign',
-    'order_tracking': 'Order tracking',
-    'business_insights': 'Business insights',
-    'digital_marketing': 'Digital marketing',
-    'social_media_marketing': 'Social media marketing',
-    'content_marketing': 'Content marketing',
-    'seo_optimization': 'SEO optimization',
-    'video_marketing': 'Video marketing',
-    'audio_marketing': 'Audio marketing',
+    'buyer_support': 'buyer',
+    'seller_onboarding': 'seller',
+    'product_catalog': 'catalog',
+    'social_campaign': 'social',
+    'order_tracking': 'orders',
+    'business_insights': 'insights',
+    'digital_marketing': 'digital',
+    'social_media_marketing': 'socialMedia',
+    'content_marketing': 'content',
+    'seo_optimization': 'seo',
+    'video_marketing': 'video',
+    'audio_marketing': 'audio',
   };
 
   final _message = TextEditingController();
@@ -92,14 +108,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Choose a specialist workflow',
+                  Text(
+                    l10n.aiChooseWorkflow,
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: _language,
-                    decoration: const InputDecoration(labelText: 'Response language'),
+                    decoration: InputDecoration(labelText: l10n.aiResponseLanguage),
                     items: const [
                       DropdownMenuItem(value: 'am', child: Text('አማርኛ')),
                       DropdownMenuItem(value: 'om', child: Text('Afaan Oromoo')),
@@ -117,7 +133,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     isExpanded: true,
                     items: _tasks.entries.map((entry) => DropdownMenuItem(
                       value: entry.key,
-                      child: Text(entry.value),
+                      child: Text(_taskLabel(l10n, entry.value)),
                     )).toList(),
                     onChanged: _busy ? null : (value) {
                       if (value != null) setState(() => _task = value);
@@ -129,8 +145,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     minLines: 4,
                     maxLines: 8,
                     maxLength: 6000,
-                    decoration: const InputDecoration(
-                      labelText: 'How can WiseSell help?',
+                    decoration: InputDecoration(
+                      labelText: l10n.aiMessageHint,
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
@@ -144,7 +160,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.auto_awesome),
-                    label: Text(_busy ? 'Working…' : 'Ask WiseSell AI'),
+                    label: Text(_busy ? l10n.aiWorking : l10n.aiAskButton),
                   ),
                 ],
               ),
@@ -158,13 +174,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('WiseSell response',
+                    Text(l10n.aiResponseTitle,
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     SelectableText(_answer!),
                     if (_handoffs.isNotEmpty) ...[
                       const Divider(height: 24),
-                      const Text('Specialist handoff sequence',
+                      Text(l10n.aiHandoffTitle,
                           style: TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(_handoffs.join(' → ')),
