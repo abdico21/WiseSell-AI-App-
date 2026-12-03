@@ -81,6 +81,18 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // Order issue reports are server-created and visible only to order participants.
+    match /orderIssues/{issueId} {
+      allow read: if signedIn()
+        && resource.data.orderId is string
+        && exists(/databases/$(database)/documents/orders/$(resource.data.orderId))
+        && (
+          get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.buyerId == request.auth.uid
+          || get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.sellerId == request.auth.uid
+        );
+      allow create, update, delete: if false;
+    }
+
     // Checkout and payment idempotency records are server-only.
     match /checkoutRequests/{requestId} { allow read, write: if false; }
     match /paymentRequests/{requestId} { allow read, write: if false; }
