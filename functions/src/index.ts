@@ -480,4 +480,4 @@ export const chapaPaymentWebhook = onRequest(
 );
 
 
-export { getWiseSellAgentWorkspace, routeWiseSellTask } from "./agent-system.js";
+export { getWiseSellAgentWorkspace, routeWiseSellTask, runWiseSellSupervisor } from "./agent-system.js";
