@@ -42,3 +42,21 @@ test("rejects invalid shipment metadata", () => {
   assert.equal(isValidShipmentDetails(undefined, "track<script>"), false);
   assert.equal(isValidShipmentDetails(42, "ABC123"), false);
 });
+
+const { parseOrderIssue, ORDER_ISSUE_CATEGORIES } = require("../lib/order-issues.js");
+
+test("accepts supported seller order issues and trims the report", () => {
+  assert.deepEqual(parseOrderIssue("delivery_delay", "  Courier delayed delivery.  "), {
+    category: "delivery_delay",
+    message: "Courier delayed delivery.",
+  });
+  assert.equal(ORDER_ISSUE_CATEGORIES.length, 7);
+});
+
+test("rejects unsupported or malformed order issue reports", () => {
+  assert.equal(parseOrderIssue("refund", "Please refund this order."), null);
+  assert.equal(parseOrderIssue("damaged_item", "short"), null);
+  assert.equal(parseOrderIssue("damaged_item", "x".repeat(1001)), null);
+  assert.equal(parseOrderIssue("damaged_item", 42), null);
+  assert.equal(parseOrderIssue(null, "The parcel was damaged on arrival."), null);
+});
