@@ -131,4 +131,7 @@ test("clients cannot create or modify order issues and payment records", async (
   await assertFails(setDoc(doc(buyer, "paymentAttempts", "forged-attempt"), {
     orderId: "order-1", status: "verified",
   }));
+  await assertFails(setDoc(doc(buyer, "chapaWebhookEvents", "forged-event"), {
+    merchantReference: "WS123", status: "paid",
+  }));
 });
