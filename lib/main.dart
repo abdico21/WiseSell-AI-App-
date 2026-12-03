@@ -2,6 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'l10n/app_localizations.dart';
 import 'features/products/product_catalog_screen.dart';
 import 'features/marketplace/marketplace_screen.dart';
 import 'features/cart/cart_screen.dart';
@@ -14,17 +17,46 @@ Future<void> main() async {
   await FirebaseAppCheck.instance.activate(
     androidProvider: AndroidProvider.playIntegrity,
   );
-  runApp(const WiseSellApp());
+  final preferences = await SharedPreferences.getInstance();
+  final languageCode = preferences.getString('languageCode');
+  runApp(WiseSellApp(initialLocale: _localeFor(languageCode)));
 }
 
-class WiseSellApp extends StatelessWidget {
-  const WiseSellApp({super.key});
+Locale _localeFor(String? code) {
+  const supported = ['en', 'am', 'om', 'ti', 'so', 'aa'];
+  return Locale(supported.contains(code) ? code! : 'en');
+}
+
+class WiseSellApp extends StatefulWidget {
+  const WiseSellApp({super.key, this.initialLocale = const Locale('en')});
+  final Locale initialLocale;
+
+  @override
+  State<WiseSellApp> createState() => _WiseSellAppState();
+}
+
+class _WiseSellAppState extends State<WiseSellApp> {
+  late Locale _locale = widget.initialLocale;
+
+  Future<void> _changeLocale(Locale locale) async {
+    setState(() => _locale = locale);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('languageCode', locale.languageCode);
+  }
 
   @override
   Widget build(BuildContext context) {
     const brand = Color(0xFF315CDE);
     return MaterialApp(
       title: 'WiseSell AI',
+      locale: _locale,
+      supportedLocales: const [Locale('en'), Locale('am'), Locale('om'), Locale('ti'), Locale('so'), Locale('aa')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -44,13 +76,15 @@ class WiseSellApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const AuthGate(),
+      home: AuthGate(onLocaleChanged: _changeLocale, currentLocale: _locale),
     );
   }
 }
 
 class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
+  const AuthGate({super.key, required this.onLocaleChanged, required this.currentLocale});
+  final ValueChanged<Locale> onLocaleChanged;
+  final Locale currentLocale;
 
   @override
   Widget build(BuildContext context) {
@@ -60,15 +94,17 @@ class AuthGate extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
-        if (snapshot.hasData) return const HomeScreen();
-        return const SignInScreen();
+        if (snapshot.hasData) return HomeScreen(onLocaleChanged: onLocaleChanged, currentLocale: currentLocale);
+        return SignInScreen(onLocaleChanged: onLocaleChanged, currentLocale: currentLocale);
       },
     );
   }
 }
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, required this.onLocaleChanged, required this.currentLocale});
+  final ValueChanged<Locale> onLocaleChanged;
+  final Locale currentLocale;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
@@ -106,9 +142,9 @@ class _SignInScreenState extends State<SignInScreen> {
         );
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'Authentication failed.');
+      if (mounted) setState(() => _error = e.message ?? l10n.authFailed);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Something went wrong. Please try again.');
+      if (mounted) setState(() => _error = l10n.genericError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -117,23 +153,24 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _resetPassword() async {
     final email = _email.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _error = 'Enter your email address first.');
+      setState(() => _error = l10n.enterEmailFirst);
       return;
     }
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password reset email sent if the account exists.')),
+          const SnackBar(content: Text(l10n.resetSent)),
         );
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'Could not send reset email.');
+      if (mounted) setState(() => _error = e.message ?? l10n.resetFailed);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -157,7 +194,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         Text('WiseSell AI', textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 6),
-                        Text(_register ? 'Create your commerce account' : 'Your intelligent social commerce workspace',
+                        Text(_register ? l10n.createAccountSubtitle : l10n.signInSubtitle,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.black54)),
                         const SizedBox(height: 28),
@@ -165,16 +202,16 @@ class _SignInScreenState extends State<SignInScreen> {
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.email_outlined)),
-                          validator: (v) => v == null || !v.contains('@') ? 'Enter a valid email.' : null,
+                          decoration: const InputDecoration(labelText: l10n.emailAddress, prefixIcon: Icon(Icons.email_outlined)),
+                          validator: (v) => v == null || !v.contains('@') ? l10n.invalidEmail : null,
                         ),
                         const SizedBox(height: 14),
                         TextFormField(
                           controller: _password,
                           obscureText: true,
                           autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
-                          decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
-                          validator: (v) => v == null || v.length < 6 ? 'Use at least 6 characters.' : null,
+                          decoration: const InputDecoration(labelText: l10n.password, prefixIcon: Icon(Icons.lock_outline)),
+                          validator: (v) => v == null || v.length < 6 ? l10n.shortPassword : null,
                         ),
                         if (_error != null) ...[
                           const SizedBox(height: 12),
@@ -186,14 +223,14 @@ class _SignInScreenState extends State<SignInScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : Text(_register ? 'Create account' : 'Sign in'),
+                              : Text(_register ? l10n.createAccount : l10n.signIn),
                           ),
                         ),
                         if (!_register)
-                          TextButton(onPressed: _resetPassword, child: const Text('Forgot password?')),
+                          TextButton(onPressed: _resetPassword, child: const Text(l10n.forgotPassword)),
                         TextButton(
                           onPressed: _busy ? null : () => setState(() { _register = !_register; _error = null; }),
-                          child: Text(_register ? 'Already have an account? Sign in' : 'New to WiseSell? Create an account'),
+                          child: Text(_register ? l10n.existingAccount : l10n.newAccount),
                         ),
                       ],
                     ),
@@ -209,18 +246,35 @@ class _SignInScreenState extends State<SignInScreen> {
 }
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onLocaleChanged, required this.currentLocale});
+  final ValueChanged<Locale> onLocaleChanged;
+  final Locale currentLocale;
 
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    final email = user?.email ?? 'WiseSell user';
+    final email = user?.email ?? AppLocalizations.of(context).defaultUser;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('WiseSell AI'),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: l10n.language,
+            icon: const Icon(Icons.language),
+            initialValue: currentLocale.languageCode,
+            onSelected: (code) => onLocaleChanged(Locale(code)),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'en', child: Text('English')),
+              PopupMenuItem(value: 'am', child: Text('አማርኛ')),
+              PopupMenuItem(value: 'om', child: Text('Afaan Oromoo')),
+              PopupMenuItem(value: 'ti', child: Text('ትግርኛ')),
+              PopupMenuItem(value: 'so', child: Text('Soomaali')),
+              PopupMenuItem(value: 'aa', child: Text('Qafar af')),
+            ],
+          ),
           IconButton(
-            tooltip: 'Sign out',
+            tooltip: l10n.signOut,
             onPressed: () => FirebaseAuth.instance.signOut(),
             icon: const Icon(Icons.logout),
           ),
@@ -230,7 +284,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text('Welcome back', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.black54)),
+            Text(l10n.welcomeBack, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.black54)),
             const SizedBox(height: 4),
             Text(email, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 20),
@@ -244,9 +298,9 @@ class HomeScreen extends StatelessWidget {
                     Expanded(child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Your commerce command center', style: Theme.of(context).textTheme.titleMedium),
+                        Text(l10n.commandCenter, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 4),
-                        const Text('Manage products, customer activity and growth from one workspace.'),
+                        const Text(l10n.commandCenterDetail),
                       ],
                     )),
                   ],
@@ -254,18 +308,18 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Workspace', style: Theme.of(context).textTheme.titleLarge),
+            Text(l10n.workspace, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 10),
-            _FeatureTile(icon: Icons.verified_user_outlined, title: 'Seller verification', detail: 'Apply to publish products and receive orders', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SellerApplicationScreen()))),
-            _FeatureTile(icon: Icons.inventory_2_outlined, title: 'Products', detail: 'Manage your product catalog', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
-            _FeatureTile(icon: Icons.storefront_outlined, title: 'Browse marketplace', detail: 'Discover published products', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
-            _FeatureTile(icon: Icons.shopping_cart_outlined, title: 'Shopping cart', detail: 'Review items you want to buy', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
-            _FeatureTile(icon: Icons.receipt_long_outlined, title: 'Orders', detail: 'Track your purchases and sales', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
-            const _FeatureTile(icon: Icons.campaign_outlined, title: 'Social campaigns', detail: 'Campaign planning foundation'),
-            const _FeatureTile(icon: Icons.insights_outlined, title: 'Business insights', detail: 'Analytics foundation'),
-            const _FeatureTile(icon: Icons.smart_toy_outlined, title: 'AI assistant', detail: 'Assistant integration foundation'),
+            _FeatureTile(icon: Icons.verified_user_outlined, title: l10n.sellerVerification, detail: l10n.sellerVerificationDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SellerApplicationScreen()))),
+            _FeatureTile(icon: Icons.inventory_2_outlined, title: l10n.products, detail: l10n.productsDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductCatalogScreen()))),
+            _FeatureTile(icon: Icons.storefront_outlined, title: l10n.marketplace, detail: l10n.marketplaceDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
+            _FeatureTile(icon: Icons.shopping_cart_outlined, title: l10n.cart, detail: l10n.cartDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
+            _FeatureTile(icon: Icons.receipt_long_outlined, title: l10n.orders, detail: l10n.ordersDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
+            const _FeatureTile(icon: Icons.campaign_outlined, title: l10n.socialCampaigns, detail: l10n.campaignsDetail),
+            const _FeatureTile(icon: Icons.insights_outlined, title: l10n.businessInsights, detail: l10n.insightsDetail),
+            const _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail),
             const SizedBox(height: 12),
-            const Text('Campaigns, analytics and AI assistant are still UI placeholders. Checkout creates unpaid orders; payment processing is not connected.',
+            const Text(l10n.placeholderNotice,
               style: TextStyle(color: Colors.black54, fontSize: 12)),
           ],
         ),
