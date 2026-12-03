@@ -77,6 +77,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
             final data = snapshot.data!.data() ?? {};
             final status = data['status'] as String? ?? 'pending';
             final approved = status == 'approved';
+            final rejected = status == 'rejected';
             return Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
@@ -88,19 +89,23 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(approved ? Icons.verified_outlined : Icons.hourglass_top_rounded,
-                            size: 52, color: approved ? Colors.green : Colors.orange),
+                          Icon(approved ? Icons.verified_outlined : rejected ? Icons.cancel_outlined : Icons.hourglass_top_rounded,
+                            size: 52, color: approved ? Colors.green : rejected ? Colors.red : Colors.orange),
                           const SizedBox(height: 14),
-                          Text(approved ? l10n.sellerApprovedTitle : l10n.applicationReviewTitle,
+                          Text(approved ? l10n.sellerApprovedTitle : rejected ? l10n.sellerRejectedTitle : l10n.applicationReviewTitle,
                             style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 8),
                           Text(approved
                             ? l10n.sellerApprovedBody
-                            : l10n.applicationPendingBody,
+                            : rejected ? l10n.sellerRejectedBody : l10n.applicationPendingBody,
                             textAlign: TextAlign.center),
                           const SizedBox(height: 14),
                           Text(l10n.businessLabel((data['businessName'] ?? 'Not provided').toString())),
                           Text(l10n.statusLabel(status)),
+                          if (rejected && data['reviewNote'] is String) ...[
+                            const SizedBox(height: 12),
+                            Text(data['reviewNote'] as String, textAlign: TextAlign.center),
+                          ],
                         ],
                       ),
                     ),
