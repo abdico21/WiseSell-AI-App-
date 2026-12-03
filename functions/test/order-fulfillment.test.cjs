@@ -60,3 +60,28 @@ test("rejects unsupported or malformed order issue reports", () => {
   assert.equal(parseOrderIssue("damaged_item", 42), null);
   assert.equal(parseOrderIssue(null, "The parcel was damaged on arrival."), null);
 });
+
+const { canTransitionOrderIssue, parseResolutionNote } = require("../lib/order-issues.js");
+
+test("allows only forward administrator issue-review transitions", () => {
+  assert.equal(canTransitionOrderIssue("open", "under_review"), true);
+  assert.equal(canTransitionOrderIssue("under_review", "resolved"), true);
+  for (const [current, next] of [
+    ["open", "resolved"],
+    ["resolved", "under_review"],
+    ["resolved", "resolved"],
+    ["under_review", "open"],
+    ["open", "cancelled"],
+    [null, "under_review"],
+  ]) {
+    assert.equal(canTransitionOrderIssue(current, next), false);
+  }
+});
+
+test("validates administrator review notes", () => {
+  assert.equal(parseResolutionNote("  Contacted the carrier and confirmed delivery.  "),
+    "Contacted the carrier and confirmed delivery.");
+  assert.equal(parseResolutionNote("too short"), null);
+  assert.equal(parseResolutionNote("x".repeat(1001)), null);
+  assert.equal(parseResolutionNote(123), null);
+});
