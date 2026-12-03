@@ -102,3 +102,36 @@ test("buyers can read images belonging to active products", async () => {
   const downloaded = await assertSucceeds(getBytes(ref(buyer, "product-images/seller-1/product-1/public.jpg"), 32));
   assert.equal(downloaded.byteLength, bytes.byteLength);
 });
+
+test("user profiles are private and protected account fields cannot be changed", async () => {
+  const owner = testEnv.authenticatedContext("user-1", { email: "owner@example.com" }).firestore();
+  const other = testEnv.authenticatedContext("user-2", { email: "other@example.com" }).firestore();
+  const profile = doc(owner, "users", "user-1");
+  await assertSucceeds(setDoc(profile, {
+    email: "owner@example.com", displayName: "Owner", accountType: "buyer",
+    createdAt: new Date(), updatedAt: new Date(),
+  }));
+  await assertSucceeds(getDoc(profile));
+  await assertFails(getDoc(doc(other, "users", "user-1")));
+  await assertSucceeds(setDoc(profile, {
+    email: "owner@example.com", displayName: "Updated", accountType: "buyer",
+    createdAt: new Date(), updatedAt: new Date(),
+  }, { merge: true }));
+  await assertFails(setDoc(profile, {
+    email: "owner@example.com", displayName: "Updated", accountType: "seller",
+    createdAt: new Date(), updatedAt: new Date(),
+  }));
+});
+
+test("clients cannot create or modify order issues and payment records", async () => {
+  const buyer = testEnv.authenticatedContext("buyer-1").firestore();
+  await assertFails(setDoc(doc(buyer, "orderIssues", "forged-issue"), {
+    orderId: "order-1", reporterId: "buyer-1", message: "Please refund me",
+  }));
+  await assertFails(setDoc(doc(buyer, "paymentRequests", "forged-payment"), {
+    orderId: "order-1", status: "paid",
+  }));
+  await assertFails(setDoc(doc(buyer, "paymentAttempts", "forged-attempt"), {
+    orderId: "order-1", status: "verified",
+  }));
+});
