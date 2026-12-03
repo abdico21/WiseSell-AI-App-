@@ -102,28 +102,29 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Future<void> _reportOrderIssue(String orderId) async {
+    final l10n = AppLocalizations.of(context);
     final description = TextEditingController();
     var category = 'delivery_delay';
     final report = await showDialog<Map<String, String>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(AppLocalizations.of(context).reportOrderIssue),
+          title: Text(l10n.reportOrderIssue),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: const InputDecoration(labelText: AppLocalizations.of(context).issueType),
-                  items: const [
-                    DropdownMenuItem(value: 'delivery_delay', child: Text(AppLocalizations.of(context).deliveryDelay)),
-                    DropdownMenuItem(value: 'damaged_item', child: Text(AppLocalizations.of(context).damagedItem)),
-                    DropdownMenuItem(value: 'missing_item', child: Text(AppLocalizations.of(context).missingItem)),
-                    DropdownMenuItem(value: 'wrong_item', child: Text(AppLocalizations.of(context).wrongItem)),
-                    DropdownMenuItem(value: 'buyer_unavailable', child: Text(AppLocalizations.of(context).buyerUnavailable)),
-                    DropdownMenuItem(value: 'address_problem', child: Text(AppLocalizations.of(context).addressProblem)),
-                    DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context).otherIssue)),
+                  decoration: InputDecoration(labelText: l10n.issueType),
+                  items: [
+                    DropdownMenuItem(value: 'delivery_delay', child: Text(l10n.deliveryDelay)),
+                    DropdownMenuItem(value: 'damaged_item', child: Text(l10n.damagedItem)),
+                    DropdownMenuItem(value: 'missing_item', child: Text(l10n.missingItem)),
+                    DropdownMenuItem(value: 'wrong_item', child: Text(l10n.wrongItem)),
+                    DropdownMenuItem(value: 'buyer_unavailable', child: Text(l10n.buyerUnavailable)),
+                    DropdownMenuItem(value: 'address_problem', child: Text(l10n.addressProblem)),
+                    DropdownMenuItem(value: 'other', child: Text(l10n.otherIssue)),
                   ],
                   onChanged: (value) {
                     if (value != null) setDialogState(() => category = value);
@@ -136,8 +137,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   maxLines: 5,
                   maxLength: 1000,
                   onChanged: (_) => setDialogState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: AppLocalizations.of(context).describeIssue,
+                  decoration: InputDecoration(
+                    labelText: l10n.describeIssue,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -147,7 +148,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: description.text.trim().length < 10
@@ -156,7 +157,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       'category': category,
                       'message': description.text.trim(),
                     }),
-              child: Text(AppLocalizations.of(context).submitReport),
+              child: Text(l10n.submitReport),
             ),
           ],
         ),
@@ -179,19 +180,19 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).issueReportSubmitted)),
+          SnackBar(content: Text(l10n.issueReportSubmitted)),
         );
       }
     } on FirebaseFunctionsException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? AppLocalizations.of(context).issueReportFailed)),
+          SnackBar(content: Text(error.message ?? l10n.issueReportFailed)),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).issueReportFailed)),
+          SnackBar(content: Text(l10n.issueReportFailed)),
         );
       }
     } finally {
@@ -322,8 +323,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                                 : const Icon(Icons.flag_outlined),
                             label: Text(_reportingOrderId == doc.id
-                                ? AppLocalizations.of(context).submittingReport
-                                : AppLocalizations.of(context).reportOrderIssue),
+                                ? l10n.submittingReport
+                                : l10n.reportOrderIssue),
                           ),
                         ),
                       ),
