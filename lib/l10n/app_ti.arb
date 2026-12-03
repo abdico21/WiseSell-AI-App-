@@ -231,5 +231,7 @@
   "applicantDetails": "ዝርዝር ሓበሬታ ኣመልካቲ",
   "sellerPhoneLabel": "ተሌፎን",
   "sellerCountryLabel": "ሃገር",
-  "sellerDescriptionLabel": "መግለጺ ንግዲ"
+  "sellerDescriptionLabel": "መግለጺ ንግዲ",
+  "sellerRejectedTitle": "መመልከቲ ሸያጢ ኣይጸደቐን",
+  "sellerRejectedBody": "መመልከቲኻ ኣይጸደቐን። ኣብ ታሕቲ ዘሎ መዘኻኸሪ ኣስተዳዳሪ ርአ፤ ተወሳኺ መብርሂ እንተደሊኻ ንደገፍ ርኸብ።"
 }
