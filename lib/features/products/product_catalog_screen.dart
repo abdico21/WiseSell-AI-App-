@@ -83,7 +83,7 @@ class ProductCatalogScreen extends StatelessWidget {
                             });
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text(l10n.someImagesFailed)),
+                                SnackBar(content: Text(l10n.someImagesFailed)),
                               );
                             }
                           } else {
@@ -96,9 +96,9 @@ class ProductCatalogScreen extends StatelessWidget {
                     }
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
+                    PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
                     PopupMenuItem(value: 'toggle', child: Text(status == 'active' ? l10n.unpublish : l10n.publish)),
-                    const PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+                    PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
                   ],
                 ),
               ));
@@ -131,18 +131,18 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
       content: SizedBox(width: 440, child: SingleChildScrollView(child: Form(
         key: formKey,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, maxLength: 120, decoration: const InputDecoration(labelText: l10n.productName),
+          TextFormField(controller: name, maxLength: 120, decoration: InputDecoration(labelText: l10n.productName),
             validator: (v) => v == null || v.trim().isEmpty ? l10n.enterProductName : null),
-          TextFormField(controller: description, maxLength: 3000, maxLines: 3, decoration: const InputDecoration(labelText: l10n.description)),
+          TextFormField(controller: description, maxLength: 3000, maxLines: 3, decoration: InputDecoration(labelText: l10n.description)),
           Row(children: [
             Expanded(flex: 2, child: TextFormField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: l10n.price), validator: (v) {
+              decoration: InputDecoration(labelText: l10n.price), validator: (v) {
                 final n = double.tryParse(v ?? '');
                 return n == null || n < 0 ? l10n.validPrice : null;
               })),
             const SizedBox(width: 8),
             Expanded(child: TextFormField(controller: currency, maxLength: 3, textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: l10n.currency),
+              decoration: InputDecoration(labelText: l10n.currency),
               validator: (v) => v == null || v.trim().length != 3 ? l10n.currencyLetters : null)),
           ]),
           StatefulBuilder(builder: (context, updateInventoryState) => Column(
@@ -158,7 +158,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 TextFormField(
                   controller: stock,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: l10n.availableStock),
+                  decoration: InputDecoration(labelText: l10n.availableStock),
                   validator: (value) {
                     if (!trackInventory) return null;
                     final quantity = int.tryParse(value ?? '');
