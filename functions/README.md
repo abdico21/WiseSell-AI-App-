@@ -44,5 +44,6 @@ Never put the API key in Flutter, GitHub source, or client-readable Firestore do
 - Inventory tracking is opt-in per product. Tracked products require a non-negative integer `stockQuantity`; the value represents available-to-sell units.
 - Prices are rounded to two decimal places. Currency-specific minor-unit handling, tax and shipping need a defined pricing policy.
 - The callable accepts at most 20 distinct products per checkout.
+- Seller fulfillment status changes are limited to paid orders and the forward-only `processing` → `shipped` → `delivered` sequence. Refunds, cancellations and seller settlement are not included.
 - Configure App Check before production use.
 \nFor Chapa merchant setup, Firebase secret configuration, webhook registration and payment test cases, follow [`CHAPA_SETUP.md`](./CHAPA_SETUP.md).\n
