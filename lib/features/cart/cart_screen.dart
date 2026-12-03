@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../orders/order_history_screen.dart';
 
 class CartScreen extends StatefulWidget {
@@ -37,6 +38,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _checkout(List<QueryDocumentSnapshot<Map<String, dynamic>>> items) async {
+    final l10n = AppLocalizations.of(context);
     if (_checkingOut || items.isEmpty) return;
     setState(() { _checkingOut = true; _checkoutError = null; });
     try {
@@ -54,32 +56,34 @@ class _CartScreenState extends State<CartScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Orders created'),
-          content: Text('Your checkout created ${ids.length} seller order(s). Payment has not been collected yet.'),
+          title: Text(l10n.ordersCreated),
+          content: Text(l10n.checkoutSuccess(ids.length)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Continue')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(l10n.continue)),
             FilledButton(onPressed: () {
               Navigator.pop(dialogContext);
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()));
-            }, child: const Text('View orders')),
+            }, child: const Text(l10n.viewOrders)),
           ],
         ),
       );
     } on FirebaseFunctionsException catch (error) {
-      if (mounted) setState(() => _checkoutError = error.message ?? 'Checkout could not be completed.');
+      if (mounted) setState(() => _checkoutError = error.message ?? l10n.checkoutFailed);
     } catch (_) {
-      if (mounted) setState(() => _checkoutError = 'Checkout could not be completed. Please refresh your cart and try again.');
+      if (mounted) setState(() => _checkoutError = l10n.checkoutRefreshFailed);
     } finally {
       if (mounted) setState(() => _checkingOut = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
     appBar: AppBar(
-      title: const Text('Shopping cart'),
+      title: const Text(l10n.shoppingCart),
       actions: [IconButton(
-        tooltip: 'Order history',
+        tooltip: l10n.orderHistory,
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen())),
         icon: const Icon(Icons.receipt_long_outlined),
       )],
@@ -87,10 +91,10 @@ class _CartScreenState extends State<CartScreen> {
     body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _items.snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return const Center(child: Text('Your cart could not be loaded.'));
+        if (snapshot.hasError) return Center(child: Text(l10n.cartLoadFailed));
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
         final items = snapshot.data!.docs;
-        if (items.isEmpty) return const Center(child: Text('Your cart is empty. Browse the marketplace to add products.'));
+        if (items.isEmpty) return const Center(child: Text(l10n.cartEmpty));
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -103,9 +107,9 @@ class _CartScreenState extends State<CartScreen> {
               Text(_checkoutError!, style: const TextStyle(color: Colors.red)),
             ],
             const SizedBox(height: 12),
-            const Card(child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Final prices are revalidated by WiseSell before orders are created. This step creates unpaid orders; payment is not collected yet.'),
+            Card(child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.cartPriceNotice),
             )),
             const SizedBox(height: 12),
             FilledButton.icon(
@@ -113,13 +117,14 @@ class _CartScreenState extends State<CartScreen> {
               icon: _checkingOut
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.lock_outline),
-              label: Text(_checkingOut ? 'Creating orders…' : 'Continue to checkout'),
+              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueCheckout),
             ),
           ],
         );
       },
     ),
   );
+  }
 }
 
 class _CartLine extends StatelessWidget {
@@ -129,12 +134,14 @@ class _CartLine extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
     future: FirebaseFirestore.instance.collection('products').doc(productId).get(),
     builder: (context, snapshot) {
       final data = snapshot.data?.data();
       final unavailable = data == null || data['status'] != 'active';
-      final name = unavailable ? 'Product unavailable' : (data['name'] as String? ?? 'Product');
+      final name = unavailable ? l10n.productUnavailableCart : (data['name'] as String? ?? l10n.product);
       final price = unavailable ? '' : '${data['currency'] ?? 'USD'} ${(data['price'] as num?)?.toStringAsFixed(2) ?? '0.00'} each';
       return Card(child: Padding(
         padding: const EdgeInsets.all(14),
@@ -144,17 +151,18 @@ class _CartLine extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (!unavailable) Text(price),
-            if (unavailable) const Text('Remove this item to continue.', style: TextStyle(color: Colors.red)),
+            if (unavailable) const Text(l10n.removeItemNotice, style: TextStyle(color: Colors.red)),
             Row(children: [
-              IconButton(tooltip: 'Decrease quantity', onPressed: () => onChanged(quantity - 1), icon: const Icon(Icons.remove_circle_outline)),
+              IconButton(tooltip: l10n.decreaseQuantity, onPressed: () => onChanged(quantity - 1), icon: const Icon(Icons.remove_circle_outline)),
               Text('$quantity'),
-              IconButton(tooltip: 'Increase quantity', onPressed: quantity >= 99 ? null : () => onChanged(quantity + 1), icon: const Icon(Icons.add_circle_outline)),
+              IconButton(tooltip: l10n.increaseQuantity, onPressed: quantity >= 99 ? null : () => onChanged(quantity + 1), icon: const Icon(Icons.add_circle_outline)),
               const Spacer(),
-              TextButton(onPressed: () => onChanged(0), child: const Text('Remove')),
+              TextButton(onPressed: () => onChanged(0), child: const Text(l10n.remove)),
             ]),
           ])),
         ]),
       ));
     },
   );
+  }
 }
