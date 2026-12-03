@@ -105,6 +105,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return FutureBuilder<bool>(
       future: _adminAccess,
       builder: (context, access) {
