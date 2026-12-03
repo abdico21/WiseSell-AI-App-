@@ -67,3 +67,16 @@ Do not run production deployment until the project owner explicitly approves it.
 - Orders, payment records, checkout requests, and administrative transitions must remain server-authorized.
 - A user-editable account type is not proof of verified seller or administrator status.
 - Confirm that the admin custom claim is issued only through a trusted Admin SDK process.
+
+## Firebase-enabled GitHub Actions build
+
+The Flutter CI job can consume the Android client configuration without committing it to the repository.
+
+1. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
+2. Create a repository secret named `GOOGLE_SERVICES_JSON`.
+3. Set its value to the complete contents of the Firebase Console's `google-services.json` for the Android package `wisesell.ai.app`.
+4. Push a commit to `feature/flutter-firebase-foundation` (or rerun the workflow) to start CI.
+
+When the secret is present, CI writes the file to `android/app/google-services.json`, validates the Firebase project ID and Android package, then builds the Android debug APK with the Google Services Gradle plugin enabled. When the secret is absent, CI reports that Firebase configuration was skipped and performs a normal Android build instead.
+
+The secret value is not printed by the workflow and the generated JSON file is ignored by Git. Do not paste service-account private keys or other backend secrets into this setting.
