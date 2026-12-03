@@ -26,6 +26,34 @@ jobs:
           "$HOME/flutter/bin/flutter" --version
       - name: Resolve Flutter dependencies
         run: flutter pub get
+      - name: Configure Firebase Android client (when repository secret is set)
+        if: env.GOOGLE_SERVICES_JSON != ''
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("android/app/google-services.json").read_text())
+          project_id = config.get("project_info", {}).get("project_id")
+          clients = config.get("client", [])
+          package_names = {
+              client.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for client in clients
+          }
+          if project_id != "wisesell-ai-app":
+              raise SystemExit("Firebase project_id does not match WiseSell.")
+          if "wisesell.ai.app" not in package_names:
+              raise SystemExit("Firebase Android package does not match wisesell.ai.app.")
+          print("Firebase Android client configuration verified.")
+          PY
+
+      - name: Report Firebase Android client configuration status
+        if: env.GOOGLE_SERVICES_JSON == ''
+        run: echo "GOOGLE_SERVICES_JSON is not configured; building without Firebase Android client credentials."
+
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos
       - name: Run Flutter tests when present
