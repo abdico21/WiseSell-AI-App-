@@ -19,7 +19,7 @@ The repository currently does not track an `android/` directory. CI generates a 
 To create the local Android platform from the repository root:
 
 ```sh
-flutter create . --platforms=android --org wisesell.ai
+flutter create . --platforms=android --org wisesell.ai --project-name app
 ```
 
 Check that the generated Android application ID is exactly `wisesell.ai.app`. If Flutter generated a different ID, correct the Android namespace and application ID before continuing.
