@@ -174,6 +174,23 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
+      appBar: AppBar(
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: l10n.language,
+            icon: const Icon(Icons.language),
+            onSelected: (code) => widget.onLocaleChanged(Locale(code)),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'en', child: Text('English')),
+              PopupMenuItem(value: 'am', child: Text('አማርኛ')),
+              PopupMenuItem(value: 'om', child: Text('Afaan Oromoo')),
+              PopupMenuItem(value: 'ti', child: Text('ትግርኛ')),
+              PopupMenuItem(value: 'so', child: Text('Soomaali')),
+              PopupMenuItem(value: 'aa', child: Text('Qafar af')),
+            ],
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
