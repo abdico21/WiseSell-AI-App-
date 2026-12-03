@@ -5,6 +5,7 @@ const {
   WISESELL_LANGUAGES,
   WISESELL_SOCIAL_CHANNELS,
   TASK_ROUTES,
+  extractOpenAIOutputText,
 } = require("../lib/agent-system.js");
 
 test("registers exactly twelve uniquely identified agents", () => {
@@ -54,4 +55,19 @@ test("all twelve specialist agents can lead at least one task route", () => {
     [...primaryAgents].sort(),
     WISESELL_AGENTS.map((agent) => agent.id).sort(),
   );
+});
+
+
+test("extracts assistant text and ignores non-message response items", () => {
+  const payload = { output: [
+    { type: "reasoning", summary: "hidden" },
+    { type: "message", content: [
+      { type: "output_text", text: "WiseSell answer" },
+      { type: "refusal", refusal: "not included" },
+    ] },
+    { type: "message", content: [{ type: "output_text", text: "continued" }] },
+  ] };
+  assert.equal(extractOpenAIOutputText(payload), "WiseSell answer\\ncontinued");
+  assert.equal(extractOpenAIOutputText({ output: [] }), "");
+  assert.equal(extractOpenAIOutputText(null), "");
 });
