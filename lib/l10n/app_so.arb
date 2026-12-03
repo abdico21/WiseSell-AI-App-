@@ -171,5 +171,9 @@
   "markShipped": "Ku calaamadee in la diray",
   "markDelivered": "Ku calaamadee in la gaarsiiyey",
   "updatingOrder": "Dalabka waa la cusboonaysiinayaa…",
-  "fulfillmentUpdateFailed": "Lama cusboonaysiin karin xaaladda dalabka."
+  "fulfillmentUpdateFailed": "Lama cusboonaysiin karin xaaladda dalabka.",
+  "shipmentCarrier": "Shirkadda rarista",
+  "trackingNumber": "Lambarka raadraaca",
+  "shipmentDetailsTitle": "Faahfaahinta rarista",
+  "shipmentDetailsOptional": "Ku dar faahfaahinta rarista (ikhtiyaari)"
 }
