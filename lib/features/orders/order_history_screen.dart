@@ -135,6 +135,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   minLines: 3,
                   maxLines: 5,
                   maxLength: 1000,
+                  onChanged: (_) => setDialogState(() {}),
                   decoration: const InputDecoration(
                     labelText: 'Describe the issue (at least 10 characters)',
                     border: OutlineInputBorder(),
