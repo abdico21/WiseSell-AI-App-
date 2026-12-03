@@ -171,5 +171,9 @@
   "markShipped": "Rubti xiqsissamih astooti hay",
   "markDelivered": "Geytimtamih astooti hay",
   "updatingOrder": "Ajanda cusboonaysisak gey…",
-  "fulfillmentUpdateFailed": "Ajandah xaquk cusboonaysisaanam duudusiyyem."
+  "fulfillmentUpdateFailed": "Ajandah xaquk cusboonaysisaanam duudusiyyem.",
+  "shipmentCarrier": "Rabta geytimtaah shirkah",
+  "trackingNumber": "Gufnelemih lakqo",
+  "shipmentDetailsTitle": "Rabta geytimtaah faahim",
+  "shipmentDetailsOptional": "Rabta geytimtaah faahim ossot (doori)"
 }
