@@ -12,6 +12,7 @@ import 'features/cart/cart_screen.dart';
 import 'features/orders/order_history_screen.dart';
 import 'features/sellers/seller_application_screen.dart';
 import 'features/ai/ai_assistant_screen.dart';
+import 'features/admin/admin_order_issues_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -394,6 +395,20 @@ class HomeScreen extends StatelessWidget {
             _FeatureTile(icon: Icons.storefront_outlined, title: l10n.marketplace, detail: l10n.marketplaceDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
             _FeatureTile(icon: Icons.shopping_cart_outlined, title: l10n.cart, detail: l10n.cartDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
             _FeatureTile(icon: Icons.receipt_long_outlined, title: l10n.orders, detail: l10n.ordersDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
+            FutureBuilder<IdTokenResult>(
+              future: user!.getIdTokenResult(),
+              builder: (context, snapshot) {
+                if (snapshot.data?.claims?['admin'] != true) return const SizedBox.shrink();
+                return _FeatureTile(
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'Administrator review',
+                  detail: 'Review and resolve seller-reported order issues',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminOrderIssuesScreen()),
+                  ),
+                );
+              },
+            ),
             _FeatureTile(icon: Icons.campaign_outlined, title: l10n.socialCampaigns, detail: l10n.campaignsDetail),
             _FeatureTile(icon: Icons.insights_outlined, title: l10n.businessInsights, detail: l10n.insightsDetail),
             _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiAssistantScreen()))),
