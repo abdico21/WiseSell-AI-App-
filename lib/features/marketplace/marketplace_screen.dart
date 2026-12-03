@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   const MarketplaceScreen({super.key});
@@ -15,19 +16,20 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final stream = FirebaseFirestore.instance.collection('products').where('status', isEqualTo: 'active').snapshots();
     return Scaffold(
-      appBar: AppBar(title: const Text('Marketplace')),
+      appBar: AppBar(title: Text(l10n.marketplace)),
       body: Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: TextField(
           controller: _search, onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(hintText: 'Search products', prefixIcon: const Icon(Icons.search),
+          decoration: InputDecoration(hintText: l10n.searchProducts, prefixIcon: const Icon(Icons.search),
             suffixIcon: _search.text.isEmpty ? null : IconButton(onPressed: () { _search.clear(); setState(() {}); }, icon: const Icon(Icons.close))),
         )),
         Expanded(child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: stream,
           builder: (context, snapshot) {
-            if (snapshot.hasError) return const Center(child: Text('Marketplace could not load. Check Firestore configuration.'));
+            if (snapshot.hasError) return Center(child: Text(l10n.marketplaceLoadFailed));
             if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
             final term = _search.text.trim().toLowerCase();
             final products = (snapshot.data?.docs ?? []).where((doc) {
@@ -39,7 +41,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               final bt = b.data()['createdAt'] as Timestamp?;
               return (bt?.millisecondsSinceEpoch ?? 0).compareTo(at?.millisecondsSinceEpoch ?? 0);
             });
-            if (products.isEmpty) return Center(child: Text(term.isEmpty ? 'No products available yet' : 'No matching products'));
+            if (products.isEmpty) return Center(child: Text(term.isEmpty ? l10n.noProducts : l10n.noMatches));
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), itemCount: products.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -52,11 +54,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                 return Card(child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   leading: const CircleAvatar(child: Icon(Icons.shopping_bag_outlined)),
-                  title: Text(d['name'] as String? ?? 'Product', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text((d['description'] as String? ?? '').trim().isEmpty ? 'Seller-listed product' : d['description'] as String),
+                  title: Text(d['name'] as String? ?? l10n.product, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text((d['description'] as String? ?? '').trim().isEmpty ? l10n.sellerListedProduct : d['description'] as String),
                   trailing: Text('$currency\n$price', textAlign: TextAlign.end),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarketplaceProductDetail(
-                    productId: doc.id, name: d['name'] as String? ?? 'Product',
+                    productId: doc.id, name: d['name'] as String? ?? l10n.product,
                     description: d['description'] as String? ?? '', price: price, currency: currency,
                     trackInventory: trackInventory, stockQuantity: stockQuantity))),
                 ));
@@ -83,6 +85,7 @@ class MarketplaceProductDetail extends StatefulWidget {
 class _MarketplaceProductDetailState extends State<MarketplaceProductDetail> {
   bool _adding = false;
   Future<void> _addToCart() async {
+    final l10n = AppLocalizations.of(context);
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     setState(() => _adding = true);
@@ -92,25 +95,27 @@ class _MarketplaceProductDetailState extends State<MarketplaceProductDetail> {
       final cartRef = db.collection('carts').doc(user.uid).collection('items').doc(widget.productId);
       await db.runTransaction((tx) async {
         final product = await tx.get(productRef);
-        if (!product.exists || product.data()?['status'] != 'active') throw StateError('This product is no longer available.');
+        if (!product.exists || product.data()?['status'] != 'active') throw StateError(l10n.productUnavailable);
         final existing = await tx.get(cartRef);
         final quantity = (existing.data()?['quantity'] as num?)?.toInt() ?? 0;
-        if (quantity >= 99) throw StateError('Maximum quantity is 99.');
+        if (quantity >= 99) throw StateError(l10n.maxQuantity);
         if (product.data()?['trackInventory'] == true) {
           final available = (product.data()?['stockQuantity'] as num?)?.toInt() ?? 0;
-          if (quantity >= available) throw StateError('Only $available units are currently available.');
+          if (quantity >= available) throw StateError(l10n.onlyAvailable(available));
         }
         tx.set(cartRef, {'productId': widget.productId, 'quantity': quantity + 1, 'updatedAt': FieldValue.serverTimestamp()});
       });
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to your cart.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.addedToCart)));
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not add product: $error')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.addProductFailed(error.toString()))));
     } finally { if (mounted) setState(() => _adding = false); }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Product details')),
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+    appBar: AppBar(title: Text(l10n.productDetails)),
     body: ListView(padding: const EdgeInsets.all(20), children: [
       Container(height: 220, decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20)), child: const Icon(Icons.shopping_bag_outlined, size: 72)),
@@ -120,20 +125,21 @@ class _MarketplaceProductDetailState extends State<MarketplaceProductDetail> {
       Text('${widget.currency} ${widget.price}', style: Theme.of(context).textTheme.titleLarge),
       if (widget.trackInventory) ...[
         const SizedBox(height: 6),
-        Text((widget.stockQuantity ?? 0) > 0 ? 'Available: ${widget.stockQuantity}' : 'Currently out of stock',
+        Text((widget.stockQuantity ?? 0) > 0 ? 'Available: ${widget.stockQuantity}' : l10n.outOfStock,
           style: TextStyle(color: (widget.stockQuantity ?? 0) > 0 ? Colors.green : Colors.red)),
       ],
       const SizedBox(height: 20),
-      Text('Description', style: Theme.of(context).textTheme.titleMedium),
+      Text(l10n.description, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 6),
-      Text(widget.description.isEmpty ? 'No description provided.' : widget.description),
+      Text(widget.description.isEmpty ? l10n.noDescription : widget.description),
       const SizedBox(height: 24),
       FilledButton.icon(onPressed: _adding || (widget.trackInventory && (widget.stockQuantity ?? 0) <= 0) ? null : _addToCart,
         icon: _adding ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.add_shopping_cart),
-        label: Text(_adding ? 'Adding…' : 'Add to cart')),
+        label: Text(_adding ? l10n.adding : l10n.addToCart)),
       const SizedBox(height: 12),
-      const Text('Checkout and payment are not enabled. Prices will be revalidated by a trusted backend before an order is placed.',
+      Text(l10n.checkoutNotice,
         style: TextStyle(color: Colors.black54)),
     ]),
   );
+  }
 }
