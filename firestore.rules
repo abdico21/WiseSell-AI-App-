@@ -44,7 +44,7 @@ service cloud.firestore {
 
     // Seller applications are immutable after submission; approval is managed by trusted administrators.
     match /sellerApplications/{userId} {
-      allow read: if ownsUser(userId);
+      allow read: if isAdmin() || ownsUser(userId);
       allow create: if ownsUser(userId)
         && !exists(/databases/$(database)/documents/sellerApplications/$(userId))
         && request.resource.data.keys().hasOnly(['userId', 'businessName', 'contactName', 'phone', 'country', 'description', 'status', 'createdAt'])
