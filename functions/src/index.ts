@@ -4,6 +4,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { canAdvanceFulfillment } from "./order-fulfillment.js";
 
 initializeApp();
 const db = getFirestore();
@@ -509,9 +510,7 @@ export const updateSellerOrderStatus = onCall(
       if (order.get("paymentStatus") !== "paid") {
         throw new HttpsError("failed-precondition", "Only paid orders can be fulfilled.");
       }
-      const allowed = (currentStatus === "processing" && nextStatus === "shipped") ||
-        (currentStatus === "shipped" && nextStatus === "delivered");
-      if (!allowed) {
+      if (!canAdvanceFulfillment(currentStatus, order.get("paymentStatus"), nextStatus)) {
         throw new HttpsError("failed-precondition", "This order cannot move to that fulfillment status.");
       }
       const now = FieldValue.serverTimestamp();
