@@ -165,6 +165,25 @@ jobs:
       - name: Install backend dependencies
         working-directory: functions
         run: npm install
+      - name: Report npm dependency vulnerabilities
+        working-directory: functions
+        run: |
+          npm audit --json > npm-audit.json || true
+          node - <<'NODE'
+          const audit = require("./npm-audit.json");
+          const counts = audit.metadata?.vulnerabilities || {};
+          console.log("npm audit severity counts:", JSON.stringify(counts));
+          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
+            console.log(JSON.stringify({
+              name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              fixAvailable: item.fixAvailable,
+            }));
+          }
+          NODE
+
       - name: Build and test Firebase Functions
         working-directory: functions
         run: |
