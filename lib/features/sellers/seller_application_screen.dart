@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class SellerApplicationScreen extends StatefulWidget {
   const SellerApplicationScreen({super.key});
@@ -30,6 +31,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
   }
 
   Future<void> _submit(String uid) async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
     setState(() { _busy = true; _error = null; });
     try {
@@ -44,9 +46,9 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
         'createdAt': FieldValue.serverTimestamp(),
       });
     } on FirebaseException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'Could not submit your application.');
+      if (mounted) setState(() => _error = e.message ?? l10n.applicationSubmitFailed);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not submit your application.');
+      if (mounted) setState(() => _error = l10n.applicationSubmitFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -54,18 +56,19 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      return const Scaffold(body: Center(child: Text('Sign in to apply as a seller.')));
+      return Scaffold(body: Center(child: Text(l10n.signInToApplySeller)));
     }
     final application = FirebaseFirestore.instance.collection('sellerApplications').doc(user.uid);
     return Scaffold(
-      appBar: AppBar(title: const Text('Seller verification')),
+      appBar: AppBar(title: const Text(l10n.sellerVerificationTitle)),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: application.snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('Could not load your application status.'));
+            return Center(child: Text(l10n.couldNotLoadApplicationStatus));
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -88,16 +91,16 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
                           Icon(approved ? Icons.verified_outlined : Icons.hourglass_top_rounded,
                             size: 52, color: approved ? Colors.green : Colors.orange),
                           const SizedBox(height: 14),
-                          Text(approved ? 'Seller account approved' : 'Application under review',
+                          Text(approved ? l10n.sellerApprovedTitle : l10n.applicationReviewTitle,
                             style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 8),
                           Text(approved
-                            ? 'Your seller profile has been approved. You can now publish products and receive orders.'
-                            : 'Your application has been received. Product publishing and seller checkout remain locked until an administrator approves your account.',
+                            ? l10n.sellerApprovedBody
+                            : l10n.applicationPendingBody,
                             textAlign: TextAlign.center),
                           const SizedBox(height: 14),
-                          Text('Business: ${data['businessName'] ?? 'Not provided'}'),
-                          Text('Status: $status'),
+                          Text(l10n.businessLabel((data['businessName'] ?? 'Not provided').toString())),
+                          Text(l10n.statusLabel(status)),
                         ],
                       ),
                     ),
@@ -119,28 +122,28 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('Apply to sell on WiseSell', style: Theme.of(context).textTheme.headlineSmall),
+                          Text(l10n.applyToSellTitle, style: Theme.of(context).textTheme.headlineSmall),
                           const SizedBox(height: 8),
-                          const Text('Submit your business details for administrator review. Approval is required before publishing products.'),
+                          Text(l10n.applicationIntro),
                           const SizedBox(height: 20),
                           TextFormField(controller: _businessName, maxLength: 120,
-                            decoration: const InputDecoration(labelText: 'Business name'),
-                            validator: (v) => v == null || v.trim().length < 2 ? 'Enter your business name.' : null),
+                            decoration: InputDecoration(labelText: l10n.businessName),
+                            validator: (v) => v == null || v.trim().length < 2 ? l10n.enterBusinessName : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _contactName, maxLength: 120,
-                            decoration: const InputDecoration(labelText: 'Contact person'),
-                            validator: (v) => v == null || v.trim().length < 2 ? 'Enter a contact name.' : null),
+                            decoration: const InputDecoration(labelText: l10n.contactPerson),
+                            validator: (v) => v == null || v.trim().length < 2 ? l10n.enterContactName : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _phone, maxLength: 30, keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(labelText: 'Business phone'),
-                            validator: (v) => v == null || v.trim().length < 5 ? 'Enter a valid phone number.' : null),
+                            decoration: const InputDecoration(labelText: l10n.businessPhone),
+                            validator: (v) => v == null || v.trim().length < 5 ? l10n.enterValidPhone : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _country, maxLength: 80,
-                            decoration: const InputDecoration(labelText: 'Country'),
-                            validator: (v) => v == null || v.trim().length < 2 ? 'Enter your country.' : null),
+                            decoration: const InputDecoration(labelText: l10n.country),
+                            validator: (v) => v == null || v.trim().length < 2 ? l10n.enterCountry : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _description, maxLength: 2000, maxLines: 4,
-                            decoration: const InputDecoration(labelText: 'What do you sell? Describe your business.')),
+                            decoration: const InputDecoration(labelText: l10n.sellDescribe)),
                           if (_error != null) ...[
                             const SizedBox(height: 12),
                             Text(_error!, style: const TextStyle(color: Colors.red)),
@@ -150,7 +153,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
                             onPressed: _busy ? null : () => _submit(user.uid),
                             child: _busy
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Submit application'),
+                              : Text(l10n.submitApplication),
                           ),
                         ],
                       ),
