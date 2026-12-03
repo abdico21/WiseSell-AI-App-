@@ -175,5 +175,19 @@
   "shipmentCarrier": "Rabta geytimtaah shirkah",
   "trackingNumber": "Gufnelemih lakqo",
   "shipmentDetailsTitle": "Rabta geytimtaah faahim",
-  "shipmentDetailsOptional": "Rabta geytimtaah faahim ossot (doori)"
+  "shipmentDetailsOptional": "Rabta geytimtaah faahim ossot (doori)",
+  "reportOrderIssue": "Ajanda cillad waris",
+  "issueType": "Cillad nooca",
+  "deliveryDelay": "Geytimta dib u dhac",
+  "damagedItem": "Baxsa le anuuyti",
+  "missingItem": "Maqan anuuyti",
+  "wrongItem": "Qalad anuuyti",
+  "buyerUnavailable": "Buxa ma geytimta",
+  "addressProblem": "Adress cillad",
+  "otherIssue": "Kalah",
+  "describeIssue": "Cillad sharax (10 xaraf ka badan)",
+  "submitReport": "Waris gudbi",
+  "submittingReport": "Waris gudbinak gey…",
+  "issueReportSubmitted": "Cillad waris eegis u gudbime.",
+  "issueReportFailed": "Cillad waris gudbin ma sugin."
 }
