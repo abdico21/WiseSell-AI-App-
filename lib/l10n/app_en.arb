@@ -167,5 +167,9 @@
   "aiTaskContent": "Content marketing",
   "aiTaskSeo": "SEO optimization",
   "aiTaskVideo": "Video marketing",
-  "aiTaskAudio": "Audio marketing"
+  "aiTaskAudio": "Audio marketing",
+  "markShipped": "Mark as shipped",
+  "markDelivered": "Mark as delivered",
+  "updatingOrder": "Updating order…",
+  "fulfillmentUpdateFailed": "Could not update order status."
 }
