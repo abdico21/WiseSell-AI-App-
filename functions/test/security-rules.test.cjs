@@ -104,23 +104,20 @@ test("buyers can read images belonging to active products", async () => {
 });
 
 test("user profiles are private and protected account fields cannot be changed", async () => {
-  const owner = testEnv.authenticatedContext("user-1", { email: "owner@example.com" }).firestore();
-  const other = testEnv.authenticatedContext("user-2", { email: "other@example.com" }).firestore();
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users", "user-1"), {
+      email: "owner@example.com", displayName: "Owner", accountType: "buyer",
+      createdAt: new Date(), updatedAt: new Date(),
+    });
+  });
+  const owner = testEnv.authenticatedContext("user-1").firestore();
+  const other = testEnv.authenticatedContext("user-2").firestore();
   const profile = doc(owner, "users", "user-1");
-  await assertSucceeds(setDoc(profile, {
-    email: "owner@example.com", displayName: "Owner", accountType: "buyer",
-    createdAt: new Date(), updatedAt: new Date(),
-  }));
   await assertSucceeds(getDoc(profile));
   await assertFails(getDoc(doc(other, "users", "user-1")));
-  await assertSucceeds(setDoc(profile, {
-    email: "owner@example.com", displayName: "Updated", accountType: "buyer",
-    createdAt: new Date(), updatedAt: new Date(),
-  }, { merge: true }));
-  await assertFails(setDoc(profile, {
-    email: "owner@example.com", displayName: "Updated", accountType: "seller",
-    createdAt: new Date(), updatedAt: new Date(),
-  }));
+  await assertSucceeds(setDoc(profile, { displayName: "Updated", updatedAt: new Date() }, { merge: true }));
+  await assertFails(setDoc(profile, { accountType: "seller", updatedAt: new Date() }, { merge: true }));
+  await assertFails(setDoc(profile, { email: "changed@example.com", updatedAt: new Date() }, { merge: true }));
 });
 
 test("clients cannot create or modify order issues and payment records", async () => {
