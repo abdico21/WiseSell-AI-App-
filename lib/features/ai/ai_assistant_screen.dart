@@ -83,7 +83,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       });
     } on FirebaseFunctionsException catch (error) {
       if (mounted) {
-        setState(() => _answer = '${error.message ?? error.code}');
+        setState(() => _answer = error.message ?? error.code);
       }
     } catch (_) {
       if (mounted) {
@@ -110,11 +110,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                 children: [
                   Text(
                     l10n.aiChooseWorkflow,
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: _language,
+                    initialValue: _language,
                     decoration: InputDecoration(labelText: l10n.aiResponseLanguage),
                     items: const [
                       DropdownMenuItem(value: 'am', child: Text('አማርኛ')),
@@ -129,7 +129,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: _task,
+                    initialValue: _task,
                     isExpanded: true,
                     items: _tasks.entries.map((entry) => DropdownMenuItem(
                       value: entry.key,
@@ -148,7 +148,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     decoration: InputDecoration(
                       labelText: l10n.aiMessageHint,
                       alignLabelWithHint: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -175,13 +175,13 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(l10n.aiResponseTitle,
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     SelectableText(_answer!),
                     if (_handoffs.isNotEmpty) ...[
                       const Divider(height: 24),
                       Text(l10n.aiHandoffTitle,
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 6),
                       Text(_handoffs.join(' → ')),
                     ],
