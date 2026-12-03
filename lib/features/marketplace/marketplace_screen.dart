@@ -125,7 +125,7 @@ class _MarketplaceProductDetailState extends State<MarketplaceProductDetail> {
       Text('${widget.currency} ${widget.price}', style: Theme.of(context).textTheme.titleLarge),
       if (widget.trackInventory) ...[
         const SizedBox(height: 6),
-        Text((widget.stockQuantity ?? 0) > 0 ? 'Available: ${widget.stockQuantity}' : l10n.outOfStock,
+        Text((widget.stockQuantity ?? 0) > 0 ? l10n.available(widget.stockQuantity ?? 0) : l10n.outOfStock,
           style: TextStyle(color: (widget.stockQuantity ?? 0) > 0 ? Colors.green : Colors.red)),
       ],
       const SizedBox(height: 20),
