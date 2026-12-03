@@ -387,6 +387,11 @@ export const chapaPaymentWebhook = onRequest(
     const merchantReference = payload.merchant_reference;
     const deliveryHash = createHash("sha256").update(req.rawBody).digest("hex");
     const webhookEventRef = db.collection("chapaWebhookEvents").doc(deliveryHash);
+    const priorDelivery = await webhookEventRef.get();
+    if (priorDelivery.exists) {
+      res.status(200).send("Already processed");
+      return;
+    }
     const attemptRef = db.collection("paymentAttempts").doc(merchantReference);
     const attemptSnapshot = await attemptRef.get();
     if (!attemptSnapshot.exists) {
@@ -405,13 +410,14 @@ export const chapaPaymentWebhook = onRequest(
       return;
     }
     const verification = await verifyResponse.json() as {
+      status?: string;
       data?: { status?: string; amount?: string | number; currency?: string;
         merchant_reference?: string; reference?: string };
     };
     const verified = verification.data;
     const verifiedAmount = typeof verified?.amount === "string"
       ? Number(verified.amount) : verified?.amount;
-    if (verified?.status !== "SUCCESS" ||
+    if (verification.status !== "success" || verified?.status !== "SUCCESS" ||
         verifiedAmount !== attempt.amountMinor ||
         verified.currency !== attempt.currency ||
         verified.merchant_reference !== merchantReference) {
