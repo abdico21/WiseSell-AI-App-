@@ -101,7 +101,6 @@
   "continueCheckout": "Gara kaffaltiitti itti fufi",
   "ordersCreated": "Ajajni uumameera",
   "checkoutSuccess": "Ajajni gurgurtootaa {count} uumameera. Kaffaltiin hin sassaabamne.",
-  "continue": "Itti fufi",
   "viewOrders": "Ajaja ilaali",
   "checkoutFailed": "Ajaja xumuruun hin danda'amne.",
   "checkoutRefreshFailed": "Gaarii haaromsiitii irra deebi'i yaali.",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "Hidhaan kaffaltii sirrii miti.",
   "chapaOpenFailed": "Chapa banuun hin danda'amne.",
   "paymentStartFailed": "Kaffaltii jalqabuu hin danda'amne.",
-  "paymentStartError": "Kaffaltii jalqabuu hin danda'amne: {error}"
+  "paymentStartError": "Kaffaltii jalqabuu hin danda'amne: {error}",
+  "continueLabel": "Itti fufi"
 }
