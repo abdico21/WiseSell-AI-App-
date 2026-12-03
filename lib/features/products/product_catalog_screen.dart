@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ProductCatalogScreen extends StatelessWidget {
@@ -10,23 +11,24 @@ class ProductCatalogScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return const Scaffold(body: Center(child: Text('Sign in to manage products.')));
+    if (user == null) return const Scaffold(body: Center(child: Text(l10n.signInToManageProducts)));
     final products = FirebaseFirestore.instance.collection('products')
       .where('sellerId', isEqualTo: user.uid).orderBy('createdAt', descending: true).snapshots();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My products')),
+      appBar: AppBar(title: const Text(l10n.myProducts)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editProduct(context, user.uid),
-        icon: const Icon(Icons.add), label: const Text('Add product')),
+        icon: const Icon(Icons.add), label: const Text(l10n.addProduct)),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: products,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return const Center(child: Text('Could not load products. Check Firestore setup and rules.'));
+          if (snapshot.hasError) return const Center(child: Text(l10n.couldNotLoadProducts));
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           final docs = snapshot.data?.docs ?? [];
-          if (docs.isEmpty) return const Center(child: Text('Your catalog is empty. Add your first product.'));
+          if (docs.isEmpty) return const Center(child: Text(l10n.catalogEmpty));
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: docs.length,
@@ -43,8 +45,8 @@ class ProductCatalogScreen extends StatelessWidget {
               return Card(child: ListTile(
                 leading: urls.isEmpty ? const CircleAvatar(child: Icon(Icons.inventory_2_outlined))
                   : CircleAvatar(backgroundImage: NetworkImage(urls.first)),
-                title: Text(data['name'] as String? ?? 'Untitled product'),
-                subtitle: Text('$currency $price • $status • ${tracked ? 'Stock: ${stock ?? 0}' : 'Stock not tracked'} • ${urls.length} images'),
+                title: Text(data['name'] as String? ?? l10n.untitledProduct),
+                subtitle: Text('$currency $price • $status • ${tracked ? l10n.stockLabel(stock ?? 0) : l10n.stockNotTracked} • ${l10n.imageCount(urls.length)}'),
                 trailing: PopupMenuButton<String>(
                   onSelected: (action) async {
                     if (action == 'edit') {
@@ -53,15 +55,15 @@ class ProductCatalogScreen extends StatelessWidget {
                       try {
                         await doc.reference.update({'status': status == 'active' ? 'draft' : 'active', 'updatedAt': FieldValue.serverTimestamp()});
                       } on FirebaseException catch (e) {
-                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Update failed.')));
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? l10n.updateFailed)));
                       }
                     } else if (action == 'delete') {
                       final confirmed = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
-                        title: const Text('Delete product?'),
-                        content: const Text('This removes the product and its uploaded images.'),
+                        title: const Text(l10n.deleteProductTitle),
+                        content: const Text(l10n.deleteProductMessage),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancel')),
-                          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Delete')),
+                          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text(l10n.cancel)),
+                          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text(l10n.delete)),
                         ],
                       ));
                       if (confirmed == true) {
@@ -81,7 +83,7 @@ class ProductCatalogScreen extends StatelessWidget {
                             });
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Some images could not be removed. The product was kept so you can retry.')),
+                                const SnackBar(content: Text(l10n.someImagesFailed)),
                               );
                             }
                           } else {
@@ -94,9 +96,9 @@ class ProductCatalogScreen extends StatelessWidget {
                     }
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'toggle', child: Text(status == 'active' ? 'Unpublish' : 'Publish')),
-                    const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                    const PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
+                    PopupMenuItem(value: 'toggle', child: Text(status == 'active' ? l10n.unpublish : l10n.publish)),
+                    const PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
                   ],
                 ),
               ));
@@ -109,6 +111,7 @@ class ProductCatalogScreen extends StatelessWidget {
 }
 
 Future<void> _editProduct(BuildContext context, String sellerId, {String? productId, Map<String, dynamic>? initial}) async {
+  final l10n = AppLocalizations.of(context);
   final formKey = GlobalKey<FormState>();
   final name = TextEditingController(text: initial?['name'] as String? ?? '');
   final description = TextEditingController(text: initial?['description'] as String? ?? '');
@@ -124,30 +127,30 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
 
   await showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
     builder: (context, setState) => AlertDialog(
-      title: Text(productId == null ? 'Add product' : 'Edit product'),
+      title: Text(productId == null ? l10n.addProduct : l10n.edit),
       content: SizedBox(width: 440, child: SingleChildScrollView(child: Form(
         key: formKey,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(controller: name, maxLength: 120, decoration: const InputDecoration(labelText: 'Product name'),
-            validator: (v) => v == null || v.trim().isEmpty ? 'Enter a product name.' : null),
-          TextFormField(controller: description, maxLength: 3000, maxLines: 3, decoration: const InputDecoration(labelText: 'Description')),
+          TextFormField(controller: name, maxLength: 120, decoration: const InputDecoration(labelText: l10n.productName),
+            validator: (v) => v == null || v.trim().isEmpty ? l10n.enterProductName : null),
+          TextFormField(controller: description, maxLength: 3000, maxLines: 3, decoration: const InputDecoration(labelText: l10n.description)),
           Row(children: [
             Expanded(flex: 2, child: TextFormField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Price'), validator: (v) {
+              decoration: const InputDecoration(labelText: l10n.price), validator: (v) {
                 final n = double.tryParse(v ?? '');
-                return n == null || n < 0 ? 'Enter a valid price.' : null;
+                return n == null || n < 0 ? l10n.validPrice : null;
               })),
             const SizedBox(width: 8),
             Expanded(child: TextFormField(controller: currency, maxLength: 3, textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(labelText: 'Currency'),
-              validator: (v) => v == null || v.trim().length != 3 ? 'Use 3 letters.' : null)),
+              decoration: const InputDecoration(labelText: l10n.currency),
+              validator: (v) => v == null || v.trim().length != 3 ? l10n.currencyLetters : null)),
           ]),
           StatefulBuilder(builder: (context, updateInventoryState) => Column(
             children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Track inventory'),
-                subtitle: const Text('Reserve stock during checkout and release it if payment expires.'),
+                title: const Text(l10n.trackInventory),
+                subtitle: const Text(l10n.inventoryHelp),
                 value: trackInventory,
                 onChanged: busy ? null : (value) => updateInventoryState(() => trackInventory = value),
               ),
@@ -155,12 +158,12 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 TextFormField(
                   controller: stock,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Available stock'),
+                  decoration: const InputDecoration(labelText: l10n.availableStock),
                   validator: (value) {
                     if (!trackInventory) return null;
                     final quantity = int.tryParse(value ?? '');
                     return quantity == null || quantity < 0 || quantity > 1000000
-                        ? 'Enter a whole number from 0 to 1,000,000.' : null;
+                        ? l10n.validStock : null;
                   },
                 ),
             ],
@@ -173,7 +176,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 picked.addAll(files.take(remaining));
               });
             },
-            icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text('Add images (max 8)'))),
+            icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text(l10n.addImages))),
           Wrap(spacing: 8, children: [
             ...urls.asMap().entries.map((e) => Stack(children: [
               ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(e.value, width: 58, height: 58, fit: BoxFit.cover,
@@ -189,7 +192,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
         ]),
       ))),
       actions: [
-        TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text(l10n.cancel)),
         FilledButton(onPressed: busy ? null : () async {
           if (!formKey.currentState!.validate()) return;
           setState(() { busy = true; error = ''; });
@@ -240,7 +243,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             if (productId == null) {
               try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
             }
-            setState(() { busy = false; error = e.message ?? 'Firebase operation failed.'; });
+            setState(() { busy = false; error = e.message ?? l10n.firebaseFailed; });
           } catch (_) {
             for (final url in uploaded) {
               try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
@@ -248,7 +251,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             if (productId == null) {
               try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
             }
-            setState(() { busy = false; error = 'Could not save product.'; });
+            setState(() { busy = false; error = l10n.saveProductFailed; });
           }
         }, child: busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           : Text(productId == null ? 'Save draft' : 'Save changes')),
