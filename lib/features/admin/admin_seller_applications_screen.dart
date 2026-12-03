@@ -30,30 +30,33 @@ class _AdminSellerApplicationsScreenState extends State<AdminSellerApplicationsS
     final noteController = TextEditingController();
     final note = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
-        content: TextField(
-          controller: noteController,
-          minLines: 3,
-          maxLines: 6,
-          maxLength: 1000,
-          decoration: InputDecoration(
-            labelText: l10n.sellerReviewNote,
-            border: const OutlineInputBorder(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
+          content: TextField(
+            controller: noteController,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 1000,
+            onChanged: (_) => setDialogState(() {}),
+            decoration: InputDecoration(
+              labelText: l10n.sellerReviewNote,
+              border: const OutlineInputBorder(),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: noteController.text.trim().length < 10
+                  ? null
+                  : () => Navigator.pop(dialogContext, noteController.text.trim()),
+              child: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: noteController.text.trim().length < 10
-                ? null
-                : () => Navigator.pop(dialogContext, noteController.text.trim()),
-            child: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
-          ),
-        ],
       ),
     );
     noteController.dispose();
