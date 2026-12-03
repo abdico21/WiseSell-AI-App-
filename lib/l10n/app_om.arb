@@ -217,5 +217,19 @@
   "adminIssue": "Rakkoo",
   "adminOrder": "Ajaja",
   "adminSeller": "Gurguraa",
-  "adminBuyer": "Bitataa"
+  "adminBuyer": "Bitataa",
+  "sellerReviewTitle": "Ilaalcha mirkaneessa gurguraa",
+  "pendingSellerApplications": "Iyyannoowwan gurgurtootaa eegaa jiran",
+  "noPendingSellerApplications": "Iyyannoon gurguraa eegaa jiru hin jiru.",
+  "couldNotLoadSellerApplications": "Iyyannoowwan gurgurtootaa fe'uun hin danda'amne.",
+  "approveSeller": "Gurguraa raggaasi",
+  "rejectSeller": "Gurguraa didi",
+  "sellerReviewNote": "Yaada ilaalchaa (qubee 10–1000)",
+  "sellerApplicationApproved": "Iyyannoon gurguraa ragga'eera.",
+  "sellerApplicationRejected": "Iyyannoon gurguraa didameera.",
+  "sellerApplicationReviewFailed": "Iyyannoo gurguraa haaromsuun hin danda'amne.",
+  "applicantDetails": "Odeeffannoo iyyataa",
+  "sellerPhoneLabel": "Bilbila",
+  "sellerCountryLabel": "Biyya",
+  "sellerDescriptionLabel": "Ibsa daldalaa"
 }
