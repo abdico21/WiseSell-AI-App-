@@ -101,7 +101,6 @@
   "continueCheckout": "ወደ ክፍያ ቀጥል",
   "ordersCreated": "ትዕዛዞች ተፈጥረዋል",
   "checkoutSuccess": "{count} የሻጭ ትዕዛዞች ተፈጥረዋል። ክፍያ ገና አልተሰበሰበም።",
-  "continue": "ቀጥል",
   "viewOrders": "ትዕዛዞችን ይመልከቱ",
   "checkoutFailed": "ክፍያውን ማጠናቀቅ አልተቻለም።",
   "checkoutRefreshFailed": "ጋሪዎን አድስና እንደገና ይሞክሩ።",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "የክፍያ አገናኙ ትክክል አይደለም።",
   "chapaOpenFailed": "Chapa ክፍያን መክፈት አልተቻለም።",
   "paymentStartFailed": "ክፍያ መጀመር አልተቻለም።",
-  "paymentStartError": "ክፍያ መጀመር አልተቻለም: {error}"
+  "paymentStartError": "ክፍያ መጀመር አልተቻለም: {error}",
+  "continueLabel": "ቀጥል"
 }
