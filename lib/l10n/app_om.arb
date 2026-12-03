@@ -175,5 +175,19 @@
   "shipmentCarrier": "Dhaabbata geejjibaa",
   "trackingNumber": "Lakkoofsa hordoffii",
   "shipmentDetailsTitle": "Odeeffannoo geejjibaa",
-  "shipmentDetailsOptional": "Odeeffannoo geejjibaa dabali (filannoo)"
+  "shipmentDetailsOptional": "Odeeffannoo geejjibaa dabali (filannoo)",
+  "reportOrderIssue": "Rakkoo ajajaa gabaasi",
+  "issueType": "Gosa rakkoo",
+  "deliveryDelay": "Turtii geessuu",
+  "damagedItem": "Meeshaa miidhame",
+  "missingItem": "Meeshaa dhabame",
+  "wrongItem": "Meeshaa dogoggoraa",
+  "buyerUnavailable": "Bitataan hin argamu",
+  "addressProblem": "Rakkoo teessoo",
+  "otherIssue": "Kan biraa",
+  "describeIssue": "Rakkoo ibsi (qubee 10 yoo xiqqaate)",
+  "submitReport": "Gabaasa ergi",
+  "submittingReport": "Gabaasni ergaa jira…",
+  "issueReportSubmitted": "Gabaasni rakkoo qorannoof ergameera.",
+  "issueReportFailed": "Gabaasa rakkoo erguun hin danda'amne."
 }
