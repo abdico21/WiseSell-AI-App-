@@ -101,7 +101,6 @@
   "continueCheckout": "U gudub bixinta",
   "ordersCreated": "Dalabyo waa la sameeyay",
   "checkoutSuccess": "Waxaa la sameeyay {count} dalab iibiyeyaal. Lacag lama ururin weli.",
-  "continue": "Sii wad",
   "viewOrders": "Eeg dalabyada",
   "checkoutFailed": "Lama dhammaystiri karin dalabka.",
   "checkoutRefreshFailed": "Cusboonaysii gaariga oo mar kale isku day.",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "Xiriirka bixintu sax ma aha.",
   "chapaOpenFailed": "Lama furi karin Chapa.",
   "paymentStartFailed": "Lama bilaabi karin lacag-bixinta.",
-  "paymentStartError": "Lama bilaabi karin lacag-bixinta: {error}"
+  "paymentStartError": "Lama bilaabi karin lacag-bixinta: {error}",
+  "continueLabel": "Sii wad"
 }
