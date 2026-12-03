@@ -1,4 +1,4 @@
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { DocumentSnapshot, FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import {
   canReviewSellerApplication,
@@ -30,7 +30,7 @@ export const reviewSellerApplication = onCall(
     const db = getFirestore();
     const applicationRef = db.collection("sellerApplications").doc(userId);
     const profileRef = db.collection("sellerProfiles").doc(userId);
-    return db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction: Transaction) => {
       const [application, profile] = await Promise.all([
         transaction.get(applicationRef),
         transaction.get(profileRef),
