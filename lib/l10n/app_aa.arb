@@ -231,5 +231,7 @@
   "applicantDetails": "Iyyantoh faahfaahin",
   "sellerPhoneLabel": "Telefoon",
   "sellerCountryLabel": "Manga",
-  "sellerDescriptionLabel": "Dukaana sharax"
+  "sellerDescriptionLabel": "Dukaana sharax",
+  "sellerRejectedTitle": "Iyyannoh iibiye oggol ma te",
+  "sellerRejectedBody": "Iyyannohku oggol ma te. Gabaati maamulih qoraal fanah baxa; faahfaahin faxximtaah taageera xagah raaq."
 }
