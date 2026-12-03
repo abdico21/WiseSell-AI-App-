@@ -27,6 +27,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   final _message = TextEditingController();
   String _task = 'buyer_support';
+  String _language = 'am';
   bool _busy = false;
   String? _answer;
   List<String> _handoffs = const [];
@@ -48,15 +49,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       _handoffs = const [];
     });
     try {
-      final locale = Localizations.localeOf(context).languageCode;
-      final language = const {'am', 'om', 'ti', 'so', 'aa'}.contains(locale)
-          ? locale
-          : 'am';
       final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('runWiseSellSupervisor');
       final result = await callable.call(<String, dynamic>{
         'task': _task,
-        'language': language,
+        'language': _language,
         'message': text,
       });
       final data = Map<String, dynamic>.from(result.data as Map);
@@ -98,6 +95,21 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                   const Text(
                     'Choose a specialist workflow',
                     style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    value: _language,
+                    decoration: const InputDecoration(labelText: 'Response language'),
+                    items: const [
+                      DropdownMenuItem(value: 'am', child: Text('አማርኛ')),
+                      DropdownMenuItem(value: 'om', child: Text('Afaan Oromoo')),
+                      DropdownMenuItem(value: 'ti', child: Text('ትግርኛ')),
+                      DropdownMenuItem(value: 'so', child: Text('Soomaali')),
+                      DropdownMenuItem(value: 'aa', child: Text('Qafar af')),
+                    ],
+                    onChanged: _busy ? null : (value) {
+                      if (value != null) setState(() => _language = value);
+                    },
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
