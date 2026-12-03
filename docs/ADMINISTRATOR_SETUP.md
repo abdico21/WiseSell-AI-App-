@@ -1,6 +1,6 @@
 # WiseSell administrator access
 
-The administrator issue-review screen is visible only to authenticated users whose Firebase ID token contains the boolean custom claim `admin: true`. The callable `updateOrderIssueReview` independently checks this claim on the server, and Firestore rules grant administrators read access to order issues and their event history. Client applications cannot grant administrator access or write issue-review records.
+The administrator issue-review screen is visible only to authenticated users whose Firebase ID token contains the boolean custom claim `admin: true`. The callables `updateOrderIssueReview` and `reviewSellerApplication` independently check this claim on the server. Firestore rules grant administrators read access to order issues, issue event history, and seller applications. Seller profile writes remain server-only. Client applications cannot grant administrator access or write issue-review records.
 
 ## Provision an administrator
 
@@ -50,6 +50,10 @@ await getAuth().setCustomUserClaims(uid, claims);
 ```
 
 The affected user must refresh their ID token for the client UI to reflect the change. The server callable and Firestore rules enforce the claim independently of the UI.
+
+## Seller verification review
+
+Administrators can open **Seller verification review** from the WiseSell dashboard. The screen lists pending applications and supports approval or rejection with a required 10–1000 character review note. The `reviewSellerApplication` callable enforces the admin claim and only reviews applications in `pending` status. Approval creates the server-owned `sellerProfiles/{uid}` record required for seller product publishing and checkout eligibility. Rejection records the decision and note without creating a seller profile. Applicants can see the outcome and rejection note in their Seller verification screen.
 
 ## Operational boundaries
 
