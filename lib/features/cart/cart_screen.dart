@@ -59,11 +59,11 @@ class _CartScreenState extends State<CartScreen> {
           title: Text(l10n.ordersCreated),
           content: Text(l10n.checkoutSuccess(ids.length)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(l10n.continue)),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.continue)),
             FilledButton(onPressed: () {
               Navigator.pop(dialogContext);
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()));
-            }, child: const Text(l10n.viewOrders)),
+            }, child: Text(l10n.viewOrders)),
           ],
         ),
       );
@@ -81,7 +81,7 @@ class _CartScreenState extends State<CartScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
     appBar: AppBar(
-      title: const Text(l10n.shoppingCart),
+      title: Text(l10n.shoppingCart),
       actions: [IconButton(
         tooltip: l10n.orderHistory,
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen())),
@@ -94,7 +94,7 @@ class _CartScreenState extends State<CartScreen> {
         if (snapshot.hasError) return Center(child: Text(l10n.cartLoadFailed));
         if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
         final items = snapshot.data!.docs;
-        if (items.isEmpty) return const Center(child: Text(l10n.cartEmpty));
+        if (items.isEmpty) return Center(child: Text(l10n.cartEmpty));
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -151,13 +151,13 @@ class _CartLine extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
             if (!unavailable) Text(price),
-            if (unavailable) const Text(l10n.removeItemNotice, style: TextStyle(color: Colors.red)),
+            if (unavailable) Text(l10n.removeItemNotice, style: TextStyle(color: Colors.red)),
             Row(children: [
               IconButton(tooltip: l10n.decreaseQuantity, onPressed: () => onChanged(quantity - 1), icon: const Icon(Icons.remove_circle_outline)),
               Text('$quantity'),
               IconButton(tooltip: l10n.increaseQuantity, onPressed: quantity >= 99 ? null : () => onChanged(quantity + 1), icon: const Icon(Icons.add_circle_outline)),
               const Spacer(),
-              TextButton(onPressed: () => onChanged(0), child: const Text(l10n.remove)),
+              TextButton(onPressed: () => onChanged(0), child: Text(l10n.remove)),
             ]),
           ])),
         ]),
