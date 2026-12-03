@@ -167,5 +167,9 @@
   "aiTaskContent": "Gabaa qabiyyee",
   "aiTaskSeo": "Fooyya’iinsa SEO",
   "aiTaskVideo": "Gabaa viidiyoo",
-  "aiTaskAudio": "Gabaa sagalee"
+  "aiTaskAudio": "Gabaa sagalee",
+  "markShipped": "Ergameera jechuun mallatteessi",
+  "markDelivered": "Geessifame jechuun mallatteessi",
+  "updatingOrder": "Ajaja haaromsaa jira…",
+  "fulfillmentUpdateFailed": "Haala ajajaa haaromsuun hin danda'amne."
 }
