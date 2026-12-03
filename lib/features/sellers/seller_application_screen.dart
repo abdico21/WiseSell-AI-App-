@@ -63,7 +63,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
     }
     final application = FirebaseFirestore.instance.collection('sellerApplications').doc(user.uid);
     return Scaffold(
-      appBar: AppBar(title: const Text(l10n.sellerVerificationTitle)),
+      appBar: AppBar(title: Text(l10n.sellerVerificationTitle)),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: application.snapshots(),
         builder: (context, snapshot) {
@@ -131,7 +131,7 @@ class _SellerApplicationScreenState extends State<SellerApplicationScreen> {
                             validator: (v) => v == null || v.trim().length < 2 ? l10n.enterBusinessName : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _contactName, maxLength: 120,
-                            decoration: const InputDecoration(labelText: l10n.contactPerson),
+                            decoration: InputDecoration(labelText: l10n.contactPerson),
                             validator: (v) => v == null || v.trim().length < 2 ? l10n.enterContactName : null),
                           const SizedBox(height: 12),
                           TextFormField(controller: _phone, maxLength: 30, keyboardType: TextInputType.phone,
