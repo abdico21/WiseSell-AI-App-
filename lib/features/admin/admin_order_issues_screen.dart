@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:wisesell_ai/l10n/app_localizations.dart';
 
 /// Administrator queue for seller-reported order issues.
 /// All writes go through the admin-claim-protected callable; Firestore rules
@@ -26,13 +27,13 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
   }
 
   Future<void> _reviewIssue(String issueId, String nextStatus) async {
-    final noteController = TextEditingController();
+    final l10n = AppLocalizations.of(context);\n    final noteController = TextEditingController();
     final isResolution = nextStatus == 'resolved';
     final note = await showDialog<String>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(isResolution ? 'Resolve order issue' : 'Move issue under review'),
+          title: Text(isResolution ? l10n.resolveOrderIssue : l10n.moveIssueUnderReview),
           content: TextField(
             controller: noteController,
             minLines: 3,
@@ -40,20 +41,20 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
             maxLength: 1000,
             onChanged: (_) => setDialogState(() {}),
             decoration: const InputDecoration(
-              labelText: 'Review note (10–1000 characters)',
+              labelText: l10n.reviewNoteLabel,
               border: OutlineInputBorder(),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: noteController.text.trim().length < 10
                   ? null
                   : () => Navigator.pop(dialogContext, noteController.text.trim()),
-              child: Text(isResolution ? 'Resolve' : 'Start review'),
+              child: Text(isResolution ? l10n.resolveIssue : l10n.startReview),
             ),
           ],
         ),
@@ -70,19 +71,19 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
           .call({'issueId': issueId, 'status': nextStatus, 'note': trimmedNote});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isResolution ? 'Issue resolved.' : 'Issue moved under review.')),
+          SnackBar(content: Text(isResolution ? l10n.issueResolved : l10n.issueMovedToReview)),
         );
       }
     } on FirebaseFunctionsException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? 'Could not update this issue.')),
+          SnackBar(content: Text(error.message ?? l10n.issueUpdateFailed)),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not update this issue.')),
+          SnackBar(content: Text(l10n.issueUpdateFailed)),
         );
       }
     } finally {
@@ -90,7 +91,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
     }
   }
 
-  String _label(String value) => value.replaceAll('_', ' ').toUpperCase();
+  String _label(String value) => value.replaceAll('_', ' ').toUpperCase();\n\n  String _statusLabel(String status, AppLocalizations l10n) {\n    switch (status) {\n      case 'open': return l10n.issueStatusOpen;\n      case 'under_review': return l10n.issueStatusUnderReview;\n      case 'resolved': return l10n.issueStatusResolved;\n      default: return _label(status);\n    }\n  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,25 +103,25 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
         }
         if (access.data != true) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Administrator review')),
+            appBar: AppBar(title: Text(l10n.adminReviewTitle)),
             body: const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Administrator access is required. Sign in with an account provisioned with the admin claim.'),
+                child: Text(l10n.adminAccessRequired),
               ),
             ),
           );
         }
         return Scaffold(
-          appBar: AppBar(title: const Text('Order issue review')),
+          appBar: AppBar(title: Text(l10n.orderIssueReview)),
           body: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(value: 'active', label: Text('Open & in review')),
-                    ButtonSegment(value: 'all', label: Text('All issues')),
+                    ButtonSegment(value: 'active', label: Text(l10n.activeIssues)),
+                    ButtonSegment(value: 'all', label: Text(l10n.allIssues)),
                   ],
                   selected: {_filter},
                   onSelectionChanged: (values) => setState(() => _filter = values.first),
@@ -132,7 +133,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                       .orderBy('createdAt', descending: true).snapshots(),
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return const Center(child: Text('Could not load issues. Check administrator access and Firestore rules.'));
+                      return Center(child: Text(l10n.couldNotLoadIssues));
                     }
                     if (!snapshot.hasData) {
                       return const Center(child: CircularProgressIndicator());
@@ -142,7 +143,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                       return _filter == 'all' || status == 'open' || status == 'under_review';
                     }).toList();
                     if (docs.isEmpty) {
-                      return const Center(child: Text('No order issues in this view.'));
+                      return Center(child: Text(l10n.noIssues));
                     }
                     return ListView.separated(
                       padding: const EdgeInsets.all(16),
@@ -154,7 +155,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                         final status = data['status'] as String? ?? 'open';
                         final createdAt = data['createdAt'] as Timestamp?;
                         final date = createdAt == null
-                            ? 'Date pending'
+                            ? l10n.datePendingLabel
                             : MaterialLocalizations.of(context).formatMediumDate(createdAt.toDate());
                         return Card(
                           child: ExpansionTile(
@@ -162,30 +163,30 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                               child: Icon(status == 'resolved' ? Icons.check_circle_outline : Icons.flag_outlined),
                             ),
                             title: Text(_label(data['category'] as String? ?? 'other')),
-                            subtitle: Text('${_label(status)} • $date'),
+                            subtitle: Text('${_statusLabel(status, l10n)} • $date'),
                             children: [
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(data['message'] as String? ?? 'No description'),
+                                    Text(data['message'] as String? ?? l10n.noDescription),
                                     const SizedBox(height: 10),
                                     SelectableText('Issue: ${doc.id}\nOrder: ${data['orderId'] ?? '—'}\nSeller: ${data['sellerId'] ?? '—'}\nBuyer: ${data['buyerId'] ?? '—'}'),
                                     if (data['latestReviewNote'] is String) ...[
                                       const SizedBox(height: 10),
-                                      Text('Latest review note', style: Theme.of(context).textTheme.titleSmall),
+                                      Text(l10n.latestReviewNote, style: Theme.of(context).textTheme.titleSmall),
                                       Text(data['latestReviewNote'] as String),
                                     ],
                                     const Divider(height: 24),
-                                    Text('Review history', style: Theme.of(context).textTheme.titleSmall),
+                                    Text(l10n.reviewHistory, style: Theme.of(context).textTheme.titleSmall),
                                     StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                                       stream: doc.reference.collection('events')
                                           .orderBy('createdAt').snapshots(),
                                       builder: (context, events) {
-                                        if (events.hasError) return const Text('Could not load review history.');
+                                        if (events.hasError) return Text(l10n.couldNotLoadHistory);
                                         if (!events.hasData) return const LinearProgressIndicator();
-                                        if (events.data!.docs.isEmpty) return const Text('No administrator actions recorded yet.');
+                                        if (events.data!.docs.isEmpty) return Text(l10n.noReviewHistory);
                                         return Column(
                                           children: events.data!.docs.map((event) {
                                             final item = event.data();
@@ -211,13 +212,13 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                                           if (status == 'open')
                                             OutlinedButton(
                                               onPressed: _updatingIssueId == doc.id ? null : () => _reviewIssue(doc.id, 'under_review'),
-                                              child: const Text('Start review'),
+                                              child: Text(l10n.startReview),
                                             ),
                                           FilledButton(
                                             onPressed: _updatingIssueId == doc.id ? null : () => _reviewIssue(doc.id, 'resolved'),
                                             child: _updatingIssueId == doc.id
                                                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                                : const Text('Resolve issue'),
+                                                : Text(l10n.resolveIssue),
                                           ),
                                         ],
                                       ),
