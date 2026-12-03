@@ -167,5 +167,9 @@
   "aiTaskContent": "Qimbo marketing",
   "aiTaskSeo": "SEO fayya haanam",
   "aiTaskVideo": "Video marketing",
-  "aiTaskAudio": "Cod marketing"
+  "aiTaskAudio": "Cod marketing",
+  "markShipped": "Rubti xiqsissamih astooti hay",
+  "markDelivered": "Geytimtamih astooti hay",
+  "updatingOrder": "Ajanda cusboonaysisak gey…",
+  "fulfillmentUpdateFailed": "Ajandah xaquk cusboonaysisaanam duudusiyyem."
 }
