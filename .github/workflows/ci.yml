@@ -64,6 +64,9 @@ jobs:
             echo "No Flutter test directory exists yet; test execution skipped."
           fi
 
+      - name: Build Flutter Web release (compile validation only)
+        run: flutter build web --release
+
       - name: Generate Android platform and compile debug APK
         run: |
           if [ ! -d android ]; then
