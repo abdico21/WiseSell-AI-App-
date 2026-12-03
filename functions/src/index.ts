@@ -480,4 +480,49 @@ export const chapaPaymentWebhook = onRequest(
 );
 
 
+
+/**
+ * Advances a paid order through seller fulfillment. The assigned seller
+ * may only move an order forward: processing -> shipped -> delivered.
+ */
+export const updateSellerOrderStatus = onCall(
+  { region: "us-central1", enforceAppCheck: true },
+  async (request) => {
+    const sellerId = request.auth?.uid;
+    if (!sellerId) throw new HttpsError("unauthenticated", "Sign in to manage sales.");
+    const orderId = request.data?.orderId;
+    const nextStatus = request.data?.status;
+    if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(orderId)) {
+      throw new HttpsError("invalid-argument", "A valid order ID is required.");
+    }
+    if (nextStatus !== "shipped" && nextStatus !== "delivered") {
+      throw new HttpsError("invalid-argument", "Choose a supported fulfillment status.");
+    }
+
+    const orderRef = db.collection("orders").doc(orderId);
+    return db.runTransaction(async (transaction) => {
+      const order = await transaction.get(orderRef);
+      if (!order.exists || order.get("sellerId") !== sellerId) {
+        throw new HttpsError("not-found", "Order not found.");
+      }
+      const currentStatus = order.get("status");
+      if (order.get("paymentStatus") !== "paid") {
+        throw new HttpsError("failed-precondition", "Only paid orders can be fulfilled.");
+      }
+      const allowed = (currentStatus === "processing" && nextStatus === "shipped") ||
+        (currentStatus === "shipped" && nextStatus === "delivered");
+      if (!allowed) {
+        throw new HttpsError("failed-precondition", "This order cannot move to that fulfillment status.");
+      }
+      const now = FieldValue.serverTimestamp();
+      transaction.update(orderRef, {
+        status: nextStatus,
+        ...(nextStatus === "shipped" ? { shippedAt: now } : { deliveredAt: now }),
+        updatedAt: now,
+      });
+      return { orderId, status: nextStatus };
+    });
+  },
+);
+
 export { getWiseSellAgentWorkspace, routeWiseSellTask, runWiseSellSupervisor } from "./agent-system.js";
