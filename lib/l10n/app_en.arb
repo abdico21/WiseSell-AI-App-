@@ -217,5 +217,19 @@
   "adminIssue": "Issue",
   "adminOrder": "Order",
   "adminSeller": "Seller",
-  "adminBuyer": "Buyer"
+  "adminBuyer": "Buyer",
+  "sellerReviewTitle": "Seller verification review",
+  "pendingSellerApplications": "Pending seller applications",
+  "noPendingSellerApplications": "No pending seller applications.",
+  "couldNotLoadSellerApplications": "Could not load seller applications.",
+  "approveSeller": "Approve seller",
+  "rejectSeller": "Reject seller",
+  "sellerReviewNote": "Review note (10–1000 characters)",
+  "sellerApplicationApproved": "Seller application approved.",
+  "sellerApplicationRejected": "Seller application rejected.",
+  "sellerApplicationReviewFailed": "Could not update seller application.",
+  "applicantDetails": "Applicant details",
+  "sellerPhoneLabel": "Phone",
+  "sellerCountryLabel": "Country",
+  "sellerDescriptionLabel": "Business description"
 }
