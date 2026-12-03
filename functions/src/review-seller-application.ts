@@ -15,7 +15,7 @@ export const reviewSellerApplication = onCall(
   async (request) => {
     const adminId = request.auth?.uid;
     if (!adminId) throw new HttpsError("unauthenticated", "Sign in to review seller applications.");
-    if (request.auth.token.admin !== true) {
+    if (request.auth?.token.admin !== true) {
       throw new HttpsError("permission-denied", "Administrator access is required.");
     }
 
