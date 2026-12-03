@@ -175,5 +175,19 @@
   "shipmentCarrier": "ናይ መጎዓዝያ ኩባንያ",
   "trackingNumber": "ቁጽሪ መከታተሊ",
   "shipmentDetailsTitle": "ዝርዝር መጎዓዝያ",
-  "shipmentDetailsOptional": "ዝርዝር መጎዓዝያ ወስኽ (ኣማራጺ)"
+  "shipmentDetailsOptional": "ዝርዝር መጎዓዝያ ወስኽ (ኣማራጺ)",
+  "reportOrderIssue": "ጸገም ትእዛዝ ሓብር",
+  "issueType": "ዓይነት ጸገም",
+  "deliveryDelay": "ምድንጓይ ምብጻሕ",
+  "damagedItem": "ዝተበላሸወ ኣቕሓ",
+  "missingItem": "ዝጎደለ ኣቕሓ",
+  "wrongItem": "ጌጋ ኣቕሓ",
+  "buyerUnavailable": "ዓዳጊ ኣይርከብን",
+  "addressProblem": "ጸገም ኣድራሻ",
+  "otherIssue": "ካልእ",
+  "describeIssue": "ነቲ ጸገም ግለጽ (ብውሑዱ 10 ፊደላት)",
+  "submitReport": "ሓበሬታ ስደድ",
+  "submittingReport": "ሓበሬታ ይስደድ ኣሎ…",
+  "issueReportSubmitted": "ሓበሬታ ጸገም ንግምገማ ተላኢኹ።",
+  "issueReportFailed": "ሓበሬታ ጸገም ምስዳድ ኣይተኻእለን።"
 }
