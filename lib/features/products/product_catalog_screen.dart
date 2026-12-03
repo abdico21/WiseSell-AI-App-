@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -184,7 +184,15 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
               Positioned(right: 0, child: InkWell(onTap: busy ? null : () => setState(() => urls.removeAt(e.key)), child: const Icon(Icons.cancel, color: Colors.red))),
             ])),
             ...picked.asMap().entries.map((e) => Stack(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(e.value.path), width: 58, height: 58, fit: BoxFit.cover)),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: FutureBuilder<Uint8List>(
+                  future: e.value.readAsBytes(),
+                  builder: (context, snapshot) => snapshot.hasData
+                      ? Image.memory(snapshot.data!, width: 58, height: 58, fit: BoxFit.cover)
+                      : const SizedBox(width: 58, height: 58, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                ),
+              ),
               Positioned(right: 0, child: InkWell(onTap: busy ? null : () => setState(() => picked.removeAt(e.key)), child: const Icon(Icons.cancel, color: Colors.red))),
             ])),
           ]),
@@ -210,13 +218,13 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
               });
             }
             for (var i = 0; i < picked.length; i++) {
-              final extension = picked[i].path.split('.').last.toLowerCase();
+              final extension = picked[i].name.split('.').last.toLowerCase();
               final mimeType = extension == 'png' ? 'image/png'
                   : extension == 'webp' ? 'image/webp' : 'image/jpeg';
               final safeExtension = extension == 'png' ? 'png'
                   : extension == 'webp' ? 'webp' : 'jpg';
               final ref = FirebaseStorage.instance.ref('product-images/$sellerId/$id/${DateTime.now().microsecondsSinceEpoch}_$i.$safeExtension');
-              final task = await ref.putFile(File(picked[i].path), SettableMetadata(contentType: mimeType));
+              final task = await ref.putData(await picked[i].readAsBytes(), SettableMetadata(contentType: mimeType));
               uploaded.add(await task.ref.getDownloadURL());
             }
             await productRef.update({
