@@ -13,6 +13,7 @@ import 'features/orders/order_history_screen.dart';
 import 'features/sellers/seller_application_screen.dart';
 import 'features/ai/ai_assistant_screen.dart';
 import 'features/admin/admin_order_issues_screen.dart';
+import 'features/admin/admin_seller_applications_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -405,6 +406,20 @@ class HomeScreen extends StatelessWidget {
                   detail: 'Review and resolve seller-reported order issues',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminOrderIssuesScreen()),
+                  ),
+                );
+              },
+            ),
+            FutureBuilder<IdTokenResult>(
+              future: user.getIdTokenResult(true),
+              builder: (context, snapshot) {
+                if (snapshot.data?.claims?['admin'] != true) return const SizedBox.shrink();
+                return _FeatureTile(
+                  icon: Icons.verified_user_outlined,
+                  title: l10n.sellerReviewTitle,
+                  detail: l10n.pendingSellerApplications,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminSellerApplicationsScreen()),
                   ),
                 );
               },
