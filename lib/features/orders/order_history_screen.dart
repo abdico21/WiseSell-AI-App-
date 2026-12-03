@@ -108,22 +108,22 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Report order issue'),
+          title: Text(AppLocalizations.of(context).reportOrderIssue),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Issue type'),
+                  decoration: const InputDecoration(labelText: AppLocalizations.of(context).issueType),
                   items: const [
-                    DropdownMenuItem(value: 'delivery_delay', child: Text('Delivery delay')),
-                    DropdownMenuItem(value: 'damaged_item', child: Text('Damaged item')),
-                    DropdownMenuItem(value: 'missing_item', child: Text('Missing item')),
-                    DropdownMenuItem(value: 'wrong_item', child: Text('Wrong item')),
-                    DropdownMenuItem(value: 'buyer_unavailable', child: Text('Buyer unavailable')),
-                    DropdownMenuItem(value: 'address_problem', child: Text('Address problem')),
-                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                    DropdownMenuItem(value: 'delivery_delay', child: Text(AppLocalizations.of(context).deliveryDelay)),
+                    DropdownMenuItem(value: 'damaged_item', child: Text(AppLocalizations.of(context).damagedItem)),
+                    DropdownMenuItem(value: 'missing_item', child: Text(AppLocalizations.of(context).missingItem)),
+                    DropdownMenuItem(value: 'wrong_item', child: Text(AppLocalizations.of(context).wrongItem)),
+                    DropdownMenuItem(value: 'buyer_unavailable', child: Text(AppLocalizations.of(context).buyerUnavailable)),
+                    DropdownMenuItem(value: 'address_problem', child: Text(AppLocalizations.of(context).addressProblem)),
+                    DropdownMenuItem(value: 'other', child: Text(AppLocalizations.of(context).otherIssue)),
                   ],
                   onChanged: (value) {
                     if (value != null) setDialogState(() => category = value);
@@ -137,7 +137,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                   maxLength: 1000,
                   onChanged: (_) => setDialogState(() {}),
                   decoration: const InputDecoration(
-                    labelText: 'Describe the issue (at least 10 characters)',
+                    labelText: AppLocalizations.of(context).describeIssue,
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -156,7 +156,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       'category': category,
                       'message': description.text.trim(),
                     }),
-              child: const Text('Submit report'),
+              child: Text(AppLocalizations.of(context).submitReport),
             ),
           ],
         ),
@@ -179,19 +179,19 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Issue report submitted for review.')),
+          SnackBar(content: Text(AppLocalizations.of(context).issueReportSubmitted)),
         );
       }
     } on FirebaseFunctionsException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? 'Could not submit issue report.')),
+          SnackBar(content: Text(error.message ?? AppLocalizations.of(context).issueReportFailed)),
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not submit issue report.')),
+          SnackBar(content: Text(AppLocalizations.of(context).issueReportFailed)),
         );
       }
     } finally {
@@ -322,8 +322,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                                 : const Icon(Icons.flag_outlined),
                             label: Text(_reportingOrderId == doc.id
-                                ? 'Submitting report…'
-                                : 'Report order issue'),
+                                ? AppLocalizations.of(context).submittingReport
+                                : AppLocalizations.of(context).reportOrderIssue),
                           ),
                         ),
                       ),
