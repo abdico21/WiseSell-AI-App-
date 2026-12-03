@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { DocumentSnapshot, FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
@@ -73,7 +73,7 @@ export const createCheckoutOrders = onCall(
       db.collection("carts").doc(buyerId).collection("items").doc(item.productId),
     );
 
-    return db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction: Transaction) => {
       const checkoutSnapshot = await transaction.get(checkoutRef);
       if (checkoutSnapshot.exists) {
         const savedOrderIds = checkoutSnapshot.get("orderIds");
@@ -146,7 +146,7 @@ export const createCheckoutOrders = onCall(
         db.collection("sellerProfiles").doc(sellerId),
       );
       const sellerProfiles = await transaction.getAll(...sellerProfileRefs);
-      if (sellerProfiles.some((profile) => !profile.exists || profile.get("status") !== "approved")) {
+      if (sellerProfiles.some((profile: DocumentSnapshot) => !profile.exists || profile.get("status") !== "approved")) {
         throw new HttpsError("failed-precondition", "A seller is not currently approved to receive orders.");
       }
 
@@ -201,7 +201,7 @@ export const expireUnpaidOrders = onSchedule(
       .get();
 
     for (const candidate of expired.docs) {
-      await db.runTransaction(async (transaction) => {
+      await db.runTransaction(async (transaction: Transaction) => {
         const order = await transaction.get(candidate.ref);
         if (!order.exists || order.get("status") !== "pending_payment") return;
         const expiry = order.get("reservationExpiresAt");
@@ -253,7 +253,7 @@ export const createChapaPaymentSession = onCall(
     const orderRef = db.collection("orders").doc(orderId);
     const requestId = `${orderId}_${idempotencyKey}`;
     const paymentRequestRef = db.collection("paymentRequests").doc(requestId);
-    const paymentRequest = await db.runTransaction(async (transaction) => {
+    const paymentRequest = await db.runTransaction(async (transaction: Transaction) => {
       const [orderSnapshot, priorRequest] = await Promise.all([
         transaction.get(orderRef), transaction.get(paymentRequestRef),
       ]);
@@ -415,7 +415,7 @@ export const chapaPaymentWebhook = onRequest(
         verifiedAmount !== attempt.amountMinor ||
         verified.currency !== attempt.currency ||
         verified.merchant_reference !== merchantReference) {
-      await db.runTransaction(async (transaction) => {
+      await db.runTransaction(async (transaction: Transaction) => {
         const event = await transaction.get(webhookEventRef);
         if (event.exists) return;
         transaction.set(attemptRef, {
@@ -431,7 +431,7 @@ export const chapaPaymentWebhook = onRequest(
     }
 
     const orderRef = db.collection("orders").doc(attempt.orderId as string);
-    await db.runTransaction(async (transaction) => {
+    await db.runTransaction(async (transaction: Transaction) => {
       const [event, order] = await Promise.all([
         transaction.get(webhookEventRef), transaction.get(orderRef),
       ]);
@@ -536,7 +536,7 @@ export const updateSellerOrderStatus = onCall(
     }
 
     const orderRef = db.collection("orders").doc(orderId);
-    return db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction: Transaction) => {
       const order = await transaction.get(orderRef);
       if (!order.exists || order.get("sellerId") !== sellerId) {
         throw new HttpsError("not-found", "Order not found.");
