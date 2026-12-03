@@ -1,0 +1,25 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wisesell_ai/l10n/app_localizations.dart';
+
+void main() {
+  const locales = [
+    Locale('en'),
+    Locale('am'),
+    Locale('om'),
+    Locale('ti'),
+    Locale('so'),
+    Locale('aa'),
+  ];
+
+  test('all supported WiseSell locales load core commerce copy', () async {
+    for (final locale in locales) {
+      final strings = await AppLocalizations.delegate.load(locale);
+      expect(strings.languageName, isNotEmpty, reason: locale.languageCode);
+      expect(strings.myProducts, isNotEmpty, reason: locale.languageCode);
+      expect(strings.searchProducts, isNotEmpty, reason: locale.languageCode);
+      expect(strings.shoppingCart, isNotEmpty, reason: locale.languageCode);
+      expect(strings.orders, isNotEmpty, reason: locale.languageCode);
+      expect(strings.paymentConfirmation, isNotEmpty, reason: locale.languageCode);
+    }
+  });
+}
