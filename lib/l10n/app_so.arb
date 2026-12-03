@@ -231,5 +231,7 @@
   "applicantDetails": "Faahfaahinta codsadaha",
   "sellerPhoneLabel": "Telefoon",
   "sellerCountryLabel": "Dalka",
-  "sellerDescriptionLabel": "Sharaxaadda ganacsiga"
+  "sellerDescriptionLabel": "Sharaxaadda ganacsiga",
+  "sellerRejectedTitle": "Codsiga iibiyaha lama oggolaan",
+  "sellerRejectedBody": "Codsigaaga lama oggolaan. Akhri qoraalka maamulka ee hoose, oo la xiriir taageerada haddii aad u baahan tahay faahfaahin."
 }
