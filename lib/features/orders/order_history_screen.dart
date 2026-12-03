@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../l10n/app_localizations.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key});
@@ -17,6 +18,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _payingOrderId = orderId);
     final random = Random.secure();
     final key = _paymentKeys.putIfAbsent(orderId, () =>
@@ -28,21 +30,21 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
       final url = result.data is Map ? (result.data as Map)['checkoutUrl'] : null;
       final uri = url is String ? Uri.tryParse(url) : null;
       if (uri == null || uri.scheme != 'https' || uri.host != 'checkout.chapa.global') {
-        throw StateError('The payment provider returned an invalid checkout link.');
+        throw StateError(l10n.paymentInvalidLink);
       }
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open Chapa checkout. Please try again.')),
+          SnackBar(content: Text(l10n.chapaOpenFailed)),
         );
       }
     } on FirebaseFunctionsException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? 'Could not start payment.')),
+        SnackBar(content: Text(e.message ?? l10n.paymentStartFailed)),
       );
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not start payment: $e')),
+        SnackBar(content: Text(l10n.paymentStartError(e.toString()))),
       );
     } finally {
       if (mounted) setState(() => _payingOrderId = null);
@@ -56,19 +58,20 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final uid = FirebaseAuth.instance.currentUser!.uid;
     final query = FirebaseFirestore.instance.collection('orders')
         .where(_selling ? 'sellerId' : 'buyerId', isEqualTo: uid)
         .orderBy('createdAt', descending: true);
     return Scaffold(
-      appBar: AppBar(title: const Text('Orders')),
+      appBar: AppBar(title: Text(l10n.orders)),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.all(16),
           child: SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: false, label: Text('Purchases'), icon: Icon(Icons.shopping_bag_outlined)),
-              ButtonSegment(value: true, label: Text('Sales'), icon: Icon(Icons.storefront_outlined)),
+              ButtonSegment(value: false, label: Text(l10n.purchases), icon: Icon(Icons.shopping_bag_outlined)),
+              ButtonSegment(value: true, label: Text(l10n.sales), icon: Icon(Icons.storefront_outlined)),
             ],
             selected: {_selling},
             onSelectionChanged: (values) => setState(() => _selling = values.first),
@@ -77,10 +80,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         Expanded(child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: query.snapshots(),
           builder: (context, snapshot) {
-            if (snapshot.hasError) return const Center(child: Text('Orders could not be loaded. Check Firestore indexes and rules.'));
+            if (snapshot.hasError) return Center(child: Text(l10n.ordersLoadFailed));
             if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
             final docs = snapshot.data!.docs;
-            if (docs.isEmpty) return Center(child: Text(_selling ? 'No sales yet.' : 'No purchases yet.'));
+            if (docs.isEmpty) return Center(child: Text(_selling ? l10n.noSales : l10n.noPurchases));
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               itemCount: docs.length,
@@ -91,12 +94,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 final items = (data['items'] as List<dynamic>? ?? []);
                 final status = (data['status'] as String? ?? 'processing').replaceAll('_', ' ');
                 final createdAt = data['createdAt'] as Timestamp?;
-                final date = createdAt == null ? 'Date pending' : MaterialLocalizations.of(context).formatMediumDate(createdAt.toDate());
+                final date = createdAt == null ? l10n.datePending : MaterialLocalizations.of(context).formatMediumDate(createdAt.toDate());
                 final total = (data['total'] as num?)?.toStringAsFixed(2) ?? '0.00';
                 final currency = data['currency'] as String? ?? '';
                 return Card(child: ExpansionTile(
                   leading: CircleAvatar(child: Icon(_selling ? Icons.storefront : Icons.receipt_long)),
-                  title: Text('Order ${_shortId(doc.id)}'),
+                  title: Text(l10n.orderNumber(_shortId(doc.id))),
                   subtitle: Text('${status.toUpperCase()} • $date'),
                   trailing: Text('$currency $total', textAlign: TextAlign.end),
                   children: [
@@ -104,8 +107,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       if (raw is Map)
                         ListTile(
                           dense: true,
-                          title: Text(raw['name']?.toString() ?? 'Product'),
-                          subtitle: Text('Qty: ${raw['quantity'] ?? 0}'),
+                          title: Text(raw['name']?.toString() ?? l10n.product),
+                          subtitle: Text(l10n.quantityLabel((raw['quantity'] as num?)?.toInt() ?? 0)),
                           trailing: Text('$currency ${(raw['lineTotal'] as num?)?.toStringAsFixed(2) ?? '0.00'}'),
                         ),
                     if (!_selling && data['status'] == 'pending_payment' && data['paymentStatus'] == 'unpaid')
@@ -118,20 +121,20 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                             icon: _payingOrderId == doc.id
                                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                                 : const Icon(Icons.payment),
-                            label: Text(_payingOrderId == doc.id ? 'Opening secure checkout…' : 'Pay with Chapa'),
+                            label: Text(_payingOrderId == doc.id ? l10n.openingCheckout : l10n.payWithChapa),
                           ),
                         ),
                       ),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(_selling
-                          ? 'Buyer: ${_shortId(data['buyerId'])}'
-                          : 'Seller: ${_shortId(data['sellerId'])}',
+                          ? l10n.buyerLabel(_shortId(data['buyerId']))
+                          : l10n.sellerLabel(_shortId(data['sellerId'])),
                           style: const TextStyle(color: Colors.black54)),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: Text('Payment confirmation is processed securely by WiseSell after Chapa verifies the transaction.',
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Text(l10n.paymentConfirmation,
                         style: TextStyle(color: Colors.black54)),
                     ),
                   ],
