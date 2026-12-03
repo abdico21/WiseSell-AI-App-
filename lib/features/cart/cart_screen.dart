@@ -117,7 +117,7 @@ class _CartScreenState extends State<CartScreen> {
               icon: _checkingOut
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.lock_outline),
-              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueLabelCheckout),
+              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueCheckout),
             ),
           ],
         );
