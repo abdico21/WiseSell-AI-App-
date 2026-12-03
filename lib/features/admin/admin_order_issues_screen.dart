@@ -21,7 +21,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
   Future<bool> _checkAdminAccess() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return false;
-    final token = await user.getIdTokenResult();
+    final token = await user.getIdTokenResult(true);
     return token.claims?['admin'] == true;
   }
 
@@ -30,30 +30,33 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
     final isResolution = nextStatus == 'resolved';
     final note = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(isResolution ? 'Resolve order issue' : 'Move issue under review'),
-        content: TextField(
-          controller: noteController,
-          minLines: 3,
-          maxLines: 6,
-          maxLength: 1000,
-          decoration: const InputDecoration(
-            labelText: 'Review note (10–1000 characters)',
-            border: OutlineInputBorder(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(isResolution ? 'Resolve order issue' : 'Move issue under review'),
+          content: TextField(
+            controller: noteController,
+            minLines: 3,
+            maxLines: 6,
+            maxLength: 1000,
+            onChanged: (_) => setDialogState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'Review note (10–1000 characters)',
+              border: OutlineInputBorder(),
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: noteController.text.trim().length < 10
+                  ? null
+                  : () => Navigator.pop(dialogContext, noteController.text.trim()),
+              child: Text(isResolution ? 'Resolve' : 'Start review'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: noteController.text.trim().length < 10
-                ? null
-                : () => Navigator.pop(dialogContext, noteController.text.trim()),
-            child: Text(isResolution ? 'Resolve' : 'Start review'),
-          ),
-        ],
       ),
     );
     final trimmedNote = note?.trim();
