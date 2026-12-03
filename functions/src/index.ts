@@ -540,3 +540,5 @@ export { getWiseSellAgentWorkspace, routeWiseSellTask, runWiseSellSupervisor } f
 export { reportSellerOrderIssue } from "./report-seller-order-issue.js";
 
 export { updateOrderIssueReview } from "./update-order-issue-review.js";
+
+export { reviewSellerApplication } from "./review-seller-application.js";
