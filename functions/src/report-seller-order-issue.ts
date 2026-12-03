@@ -1,4 +1,4 @@
-import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { DocumentSnapshot, FieldValue, getFirestore, Transaction } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { parseOrderIssue } from "./order-issues.js";
 
@@ -24,7 +24,7 @@ export const reportSellerOrderIssue = onCall(
     const db = getFirestore();
     const orderRef = db.collection("orders").doc(orderId);
     const issueRef = db.collection("orderIssues").doc(`${sellerId}_${idempotencyKey}`);
-    return db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction: Transaction) => {
       const [order, priorIssue] = await Promise.all([
         transaction.get(orderRef),
         transaction.get(issueRef),
