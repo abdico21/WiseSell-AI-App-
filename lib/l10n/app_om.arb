@@ -231,5 +231,7 @@
   "applicantDetails": "Odeeffannoo iyyataa",
   "sellerPhoneLabel": "Bilbila",
   "sellerCountryLabel": "Biyya",
-  "sellerDescriptionLabel": "Ibsa daldalaa"
+  "sellerDescriptionLabel": "Ibsa daldalaa",
+  "sellerRejectedTitle": "Iyyannoon kee hin raggaane",
+  "sellerRejectedBody": "Iyyannoon kee hin raggaane. Yaada bulchaa armaan gadii ilaali; ibsa dabalataa yoo barbaadde deeggarsa qunnami."
 }
