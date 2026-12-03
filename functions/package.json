@@ -3,7 +3,7 @@
   "private": true,
   "main": "lib/index.js",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "scripts": {
     "build": "tsc",
@@ -14,7 +14,7 @@
     "test:security": "firebase emulators:exec --config ../firebase.json --project demo-wisesell-rules --only firestore,storage \"node --test test/security-rules.test.cjs\""
   },
   "dependencies": {
-    "firebase-admin": "^13.5.0",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^6.4.0"
   },
   "devDependencies": {
