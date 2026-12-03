@@ -217,5 +217,19 @@
   "adminIssue": "Cillad",
   "adminOrder": "Ajanda",
   "adminSeller": "Iibiye",
-  "adminBuyer": "Buxa"
+  "adminBuyer": "Buxa",
+  "sellerReviewTitle": "Iibiye xaqiijih eegis",
+  "pendingSellerApplications": "Iibiye iyyanno qimbis yan",
+  "noPendingSellerApplications": "Qimbis yan iyyanno maane.",
+  "couldNotLoadSellerApplications": "Iyyanno iibiye ma caddo.",
+  "approveSeller": "Iibiye oggol",
+  "rejectSeller": "Iibiye diid",
+  "sellerReviewNote": "Eegis qoraal (10–1000 xaraf)",
+  "sellerApplicationApproved": "Iyyannoh iibiye oggol te.",
+  "sellerApplicationRejected": "Iyyannoh iibiye diid te.",
+  "sellerApplicationReviewFailed": "Iyyannoh iibiye cusboonaysisaanam ma duudusiyyem.",
+  "applicantDetails": "Iyyantoh faahfaahin",
+  "sellerPhoneLabel": "Telefoon",
+  "sellerCountryLabel": "Manga",
+  "sellerDescriptionLabel": "Dukaana sharax"
 }
