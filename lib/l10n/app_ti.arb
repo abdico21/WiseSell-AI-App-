@@ -217,5 +217,19 @@
   "adminIssue": "ጸገም",
   "adminOrder": "ትእዛዝ",
   "adminSeller": "ሸያጢ",
-  "adminBuyer": "ዓዳጊ"
+  "adminBuyer": "ዓዳጊ",
+  "sellerReviewTitle": "ግምገማ ምርግጋጽ ሸያጢ",
+  "pendingSellerApplications": "ኣብ ትጽቢት ዘለዉ መመልከቲታት ሸያጢ",
+  "noPendingSellerApplications": "ኣብ ትጽቢት ዘሎ መመልከቲ ሸያጢ የለን።",
+  "couldNotLoadSellerApplications": "መመልከቲታት ሸያጢ ምጽዓን ኣይተኻእለን።",
+  "approveSeller": "ሸያጢ ኣጽድቕ",
+  "rejectSeller": "ሸያጢ ነጽግ",
+  "sellerReviewNote": "መዘኻኸሪ ግምገማ (10–1000 ፊደላት)",
+  "sellerApplicationApproved": "መመልከቲ ሸያጢ ጸዲቑ።",
+  "sellerApplicationRejected": "መመልከቲ ሸያጢ ተነጺጉ።",
+  "sellerApplicationReviewFailed": "መመልከቲ ሸያጢ ምሕዳስ ኣይተኻእለን።",
+  "applicantDetails": "ዝርዝር ሓበሬታ ኣመልካቲ",
+  "sellerPhoneLabel": "ተሌፎን",
+  "sellerCountryLabel": "ሃገር",
+  "sellerDescriptionLabel": "መግለጺ ንግዲ"
 }
