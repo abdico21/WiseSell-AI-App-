@@ -107,6 +107,7 @@ service cloud.firestore {
     match /checkoutRequests/{requestId} { allow read, write: if false; }
     match /paymentRequests/{requestId} { allow read, write: if false; }
     match /paymentAttempts/{attemptId} { allow read, write: if false; }
+    match /chapaWebhookEvents/{eventId} { allow read, write: if false; }
     match /{document=**} { allow read, write: if false; }
   }
 }
