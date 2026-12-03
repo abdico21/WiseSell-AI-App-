@@ -101,7 +101,6 @@
   "continueCheckout": "Bixin u gudub",
   "ordersCreated": "Dalab la abuuray",
   "checkoutSuccess": "{count} iibye dalab la abuuray. Lacag weli lama qaadin.",
-  "continue": "Sii wad",
   "viewOrders": "Dalab eeg",
   "checkoutFailed": "Dalab dhammeystir ma sugin.",
   "checkoutRefreshFailed": "Gaari cusboonaysii mar kale tijaabi.",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "Xiriir bixin sax ma aha.",
   "chapaOpenFailed": "Chapa furin ma sugin.",
   "paymentStartFailed": "Bixin bilaabin ma sugin.",
-  "paymentStartError": "Bixin bilaabin ma sugin: {error}"
+  "paymentStartError": "Bixin bilaabin ma sugin: {error}",
+  "continueLabel": "Sii wad"
 }
