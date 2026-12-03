@@ -24,8 +24,16 @@ async function seedSeller(uid = "seller-1") {
 test.before(async () => {
   testEnv = await initializeTestEnvironment({
     projectId,
-    firestore: { rules: fs.readFileSync(path.join(__dirname, "../../firestore.rules"), "utf8") },
-    storage: { rules: fs.readFileSync(path.join(__dirname, "../../storage.rules"), "utf8") },
+    firestore: {
+      host: "127.0.0.1",
+      port: 8080,
+      rules: fs.readFileSync(path.join(__dirname, "../../firestore.rules"), "utf8"),
+    },
+    storage: {
+      host: "127.0.0.1",
+      port: 9199,
+      rules: fs.readFileSync(path.join(__dirname, "../../storage.rules"), "utf8"),
+    },
   });
 });
 test.after(async () => { if (testEnv) await testEnv.cleanup(); });
