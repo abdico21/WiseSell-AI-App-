@@ -217,5 +217,19 @@
   "adminIssue": "Dhibaato",
   "adminOrder": "Dalab",
   "adminSeller": "Iibiye",
-  "adminBuyer": "Iibsade"
+  "adminBuyer": "Iibsade",
+  "sellerReviewTitle": "Dib-u-eegista xaqiijinta iibiyaha",
+  "pendingSellerApplications": "Codsiyada iibiyaha ee sugaya",
+  "noPendingSellerApplications": "Ma jiraan codsiyo iibiyaha oo sugaya.",
+  "couldNotLoadSellerApplications": "Lama soo dejin karin codsiyada iibiyaha.",
+  "approveSeller": "Oggolow iibiyaha",
+  "rejectSeller": "Diid iibiyaha",
+  "sellerReviewNote": "Qoraalka dib-u-eegista (10–1000 xaraf)",
+  "sellerApplicationApproved": "Codsiga iibiyaha waa la oggolaaday.",
+  "sellerApplicationRejected": "Codsiga iibiyaha waa la diiday.",
+  "sellerApplicationReviewFailed": "Lama cusboonaysiin karin codsiga iibiyaha.",
+  "applicantDetails": "Faahfaahinta codsadaha",
+  "sellerPhoneLabel": "Telefoon",
+  "sellerCountryLabel": "Dalka",
+  "sellerDescriptionLabel": "Sharaxaadda ganacsiga"
 }
