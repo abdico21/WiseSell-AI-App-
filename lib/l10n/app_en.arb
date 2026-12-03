@@ -175,5 +175,19 @@
   "shipmentCarrier": "Shipping carrier",
   "trackingNumber": "Tracking number",
   "shipmentDetailsTitle": "Shipment details",
-  "shipmentDetailsOptional": "Add shipment details (optional)"
+  "shipmentDetailsOptional": "Add shipment details (optional)",
+  "reportOrderIssue": "Report order issue",
+  "issueType": "Issue type",
+  "deliveryDelay": "Delivery delay",
+  "damagedItem": "Damaged item",
+  "missingItem": "Missing item",
+  "wrongItem": "Wrong item",
+  "buyerUnavailable": "Buyer unavailable",
+  "addressProblem": "Address problem",
+  "otherIssue": "Other",
+  "describeIssue": "Describe the issue (at least 10 characters)",
+  "submitReport": "Submit report",
+  "submittingReport": "Submitting report…",
+  "issueReportSubmitted": "Issue report submitted for review.",
+  "issueReportFailed": "Could not submit issue report."
 }
