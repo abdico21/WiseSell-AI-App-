@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -200,10 +201,22 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       final auth = FirebaseAuth.instance;
       if (_register) {
-        await auth.createUserWithEmailAndPassword(
-          email: _email.text.trim(),
+        final email = _email.text.trim();
+        final credential = await auth.createUserWithEmailAndPassword(
+          email: email,
           password: _password.text,
         );
+        final user = credential.user;
+        if (user == null) {
+          throw StateError('Firebase Authentication did not return a user.');
+        }
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'email': email,
+          'displayName': email.split('@').first,
+          'accountType': 'buyer',
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
       } else {
         await auth.signInWithEmailAndPassword(
           email: _email.text.trim(),
