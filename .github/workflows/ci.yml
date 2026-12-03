@@ -36,6 +36,11 @@ jobs:
             echo "No Flutter test directory exists yet; test execution skipped."
           fi
 
+      - name: Generate Android platform and compile debug APK
+        run: |
+          flutter create . --platforms=android
+          flutter build apk --debug
+
   functions:
     name: Firebase Functions TypeScript build
     runs-on: ubuntu-latest
