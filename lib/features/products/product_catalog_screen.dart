@@ -13,22 +13,22 @@ class ProductCatalogScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return const Scaffold(body: Center(child: Text(l10n.signInToManageProducts)));
+    if (user == null) return Scaffold(body: Center(child: Text(l10n.signInToManageProducts)));
     final products = FirebaseFirestore.instance.collection('products')
       .where('sellerId', isEqualTo: user.uid).orderBy('createdAt', descending: true).snapshots();
 
     return Scaffold(
-      appBar: AppBar(title: const Text(l10n.myProducts)),
+      appBar: AppBar(title: Text(l10n.myProducts)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editProduct(context, user.uid),
-        icon: const Icon(Icons.add), label: const Text(l10n.addProduct)),
+        icon: const Icon(Icons.add), label: Text(l10n.addProduct)),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: products,
         builder: (context, snapshot) {
-          if (snapshot.hasError) return const Center(child: Text(l10n.couldNotLoadProducts));
+          if (snapshot.hasError) return Center(child: Text(l10n.couldNotLoadProducts));
           if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
           final docs = snapshot.data?.docs ?? [];
-          if (docs.isEmpty) return const Center(child: Text(l10n.catalogEmpty));
+          if (docs.isEmpty) return Center(child: Text(l10n.catalogEmpty));
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             itemCount: docs.length,
@@ -59,11 +59,11 @@ class ProductCatalogScreen extends StatelessWidget {
                       }
                     } else if (action == 'delete') {
                       final confirmed = await showDialog<bool>(context: context, builder: (d) => AlertDialog(
-                        title: const Text(l10n.deleteProductTitle),
-                        content: const Text(l10n.deleteProductMessage),
+                        title: Text(l10n.deleteProductTitle),
+                        content: Text(l10n.deleteProductMessage),
                         actions: [
-                          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text(l10n.cancel)),
-                          FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text(l10n.delete)),
+                          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l10n.cancel)),
+                          FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(l10n.delete)),
                         ],
                       ));
                       if (confirmed == true) {
@@ -149,8 +149,8 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text(l10n.trackInventory),
-                subtitle: const Text(l10n.inventoryHelp),
+                title: Text(l10n.trackInventory),
+                subtitle: Text(l10n.inventoryHelp),
                 value: trackInventory,
                 onChanged: busy ? null : (value) => updateInventoryState(() => trackInventory = value),
               ),
@@ -176,7 +176,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 picked.addAll(files.take(remaining));
               });
             },
-            icon: const Icon(Icons.add_photo_alternate_outlined), label: const Text(l10n.addImages))),
+            icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(l10n.addImages))),
           Wrap(spacing: 8, children: [
             ...urls.asMap().entries.map((e) => Stack(children: [
               ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(e.value, width: 58, height: 58, fit: BoxFit.cover,
@@ -192,7 +192,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
         ]),
       ))),
       actions: [
-        TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: const Text(l10n.cancel)),
+        TextButton(onPressed: busy ? null : () => Navigator.pop(dialogContext), child: Text(l10n.cancel)),
         FilledButton(onPressed: busy ? null : () async {
           if (!formKey.currentState!.validate()) return;
           setState(() { busy = true; error = ''; });
