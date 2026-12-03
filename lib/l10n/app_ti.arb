@@ -167,5 +167,9 @@
   "aiTaskContent": "ማርኬቲንግ ትሕዝቶ",
   "aiTaskSeo": "ምምሕያሽ SEO",
   "aiTaskVideo": "ቪድዮ ማርኬቲንግ",
-  "aiTaskAudio": "ድምጺ ማርኬቲንግ"
+  "aiTaskAudio": "ድምጺ ማርኬቲንግ",
+  "markShipped": "ከም ዝተላእከ ምልክት ግበር",
+  "markDelivered": "ከም ዝተረከበ ምልክት ግበር",
+  "updatingOrder": "ትእዛዝ ይሕደስ ኣሎ…",
+  "fulfillmentUpdateFailed": "ኩነታት ትእዛዝ ምሕዳስ ኣይተኻእለን።"
 }
