@@ -1,4 +1,4 @@
-import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
+import { randomBytes, createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
@@ -379,11 +379,14 @@ export const chapaPaymentWebhook = onRequest(
       webhook_type?: string; event?: string; merchant_reference?: string;
       chapa_reference?: string; status?: string;
     };
-    if (payload.webhook_type !== "payment" || typeof payload.merchant_reference !== "string") {
+    if (payload.webhook_type !== "payment" || payload.event !== "payment.success" ||
+        payload.status !== "success" || typeof payload.merchant_reference !== "string") {
       res.status(200).send("Ignored");
       return;
     }
     const merchantReference = payload.merchant_reference;
+    const deliveryHash = createHash("sha256").update(req.rawBody).digest("hex");
+    const webhookEventRef = db.collection("chapaWebhookEvents").doc(deliveryHash);
     const attemptRef = db.collection("paymentAttempts").doc(merchantReference);
     const attemptSnapshot = await attemptRef.get();
     if (!attemptSnapshot.exists) {
@@ -412,16 +415,35 @@ export const chapaPaymentWebhook = onRequest(
         verifiedAmount !== attempt.amountMinor ||
         verified.currency !== attempt.currency ||
         verified.merchant_reference !== merchantReference) {
-      await attemptRef.set({ status: "verification_mismatch", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      await db.runTransaction(async (transaction) => {
+        const event = await transaction.get(webhookEventRef);
+        if (event.exists) return;
+        transaction.set(attemptRef, {
+          status: "verification_mismatch", updatedAt: FieldValue.serverTimestamp(),
+        }, { merge: true });
+        transaction.create(webhookEventRef, {
+          merchantReference, event: payload.event, status: "verification_mismatch",
+          receivedAt: FieldValue.serverTimestamp(),
+        });
+      });
       res.status(200).send("Payment not confirmed");
       return;
     }
 
     const orderRef = db.collection("orders").doc(attempt.orderId as string);
     await db.runTransaction(async (transaction) => {
-      const order = await transaction.get(orderRef);
+      const [event, order] = await Promise.all([
+        transaction.get(webhookEventRef), transaction.get(orderRef),
+      ]);
+      if (event.exists) return;
       if (!order.exists) throw new Error("Payment references a missing order.");
-      if (order.get("paymentStatus") === "paid") return;
+      if (order.get("paymentStatus") === "paid") {
+        transaction.create(webhookEventRef, {
+          merchantReference, event: payload.event, status: "already_paid",
+          receivedAt: FieldValue.serverTimestamp(),
+        });
+        return;
+      }
       const expiry = order.get("reservationExpiresAt");
       const orderStatus = order.get("status");
       const reservationExpired = !expiry || expiry.toDate().getTime() <= Date.now();
@@ -464,6 +486,10 @@ export const chapaPaymentWebhook = onRequest(
         transaction.update(attemptRef, {
           status: "late_payment_review", verifiedAt: FieldValue.serverTimestamp(),
         });
+        transaction.create(webhookEventRef, {
+          merchantReference, event: payload.event, status: "late_payment_review",
+          receivedAt: FieldValue.serverTimestamp(),
+        });
         return;
       }
       transaction.update(orderRef, {
@@ -474,6 +500,10 @@ export const chapaPaymentWebhook = onRequest(
       });
       transaction.update(attemptRef, {
         status: "paid", verifiedAt: FieldValue.serverTimestamp(),
+      });
+      transaction.create(webhookEventRef, {
+        merchantReference, event: payload.event, status: "paid",
+        receivedAt: FieldValue.serverTimestamp(),
       });
     });
     res.status(200).send("Acknowledged");
