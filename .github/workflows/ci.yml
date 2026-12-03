@@ -79,7 +79,10 @@ jobs:
               if kotlin_dsl else
               "\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n"
           )
-          source = insert_into_block(source, "dependencies", dependency)
+          if "dependencies {" in source:
+              source = insert_into_block(source, "dependencies", dependency)
+          else:
+              source += "\\ndependencies {" + dependency + "}\\n"
           gradle.write_text(source)
           print(f"Enabled Android core library desugaring in {gradle}")
           PY
