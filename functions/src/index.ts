@@ -493,6 +493,18 @@ export const updateSellerOrderStatus = onCall(
     if (!sellerId) throw new HttpsError("unauthenticated", "Sign in to manage sales.");
     const orderId = request.data?.orderId;
     const nextStatus = request.data?.status;
+    const carrierValue = request.data?.carrier;
+    const trackingValue = request.data?.trackingNumber;
+    if (carrierValue !== undefined && (typeof carrierValue !== "string" || carrierValue.trim().length > 80)) {
+      throw new HttpsError("invalid-argument", "Carrier must be 80 characters or fewer.");
+    }
+    if (trackingValue !== undefined && (typeof trackingValue !== "string" ||
+        trackingValue.trim().length > 100 || !/^[A-Za-z0-9 ._/#-]*$/.test(trackingValue.trim()))) {
+      throw new HttpsError("invalid-argument", "Tracking number contains unsupported characters or is too long.");
+    }
+    if (nextStatus === "shipped" && trackingValue !== undefined && trackingValue.trim().length === 0) {
+      throw new HttpsError("invalid-argument", "Tracking number cannot be empty.");
+    }
     if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(orderId)) {
       throw new HttpsError("invalid-argument", "A valid order ID is required.");
     }
@@ -516,7 +528,13 @@ export const updateSellerOrderStatus = onCall(
       const now = FieldValue.serverTimestamp();
       transaction.update(orderRef, {
         status: nextStatus,
-        ...(nextStatus === "shipped" ? { shippedAt: now } : { deliveredAt: now }),
+        ...(nextStatus === "shipped" ? {
+          shippedAt: now,
+          ...(typeof carrierValue === "string" && carrierValue.trim()
+            ? { shipmentCarrier: carrierValue.trim() } : {}),
+          ...(typeof trackingValue === "string" && trackingValue.trim()
+            ? { trackingNumber: trackingValue.trim() } : {}),
+        } : { deliveredAt: now }),
         updatedAt: now,
       });
       return { orderId, status: nextStatus };
