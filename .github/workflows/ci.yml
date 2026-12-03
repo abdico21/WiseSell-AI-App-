@@ -11,7 +11,7 @@ on:
       - feature/flutter-firebase-foundation
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   flutter:
@@ -38,7 +38,11 @@ jobs:
 
       - name: Generate Android platform and compile debug APK
         run: |
-          flutter create . --platforms=android --org wisesell.ai --project-name app
+          if [ ! -d android ]; then
+            flutter create . --platforms=android --org wisesell.ai --project-name app
+          else
+            echo "Using the checked-in Android platform."
+          fi
           python3 - <<'PY'
           from pathlib import Path
 
@@ -98,6 +102,19 @@ jobs:
             build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+      - name: Persist generated Android platform on the development branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/flutter-firebase-foundation'
+        run: |
+          git add android
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add generated Android platform [skip ci]"
+            git push
+          else
+            echo "Android platform is already up to date."
+          fi
 
   functions:
     name: Firebase Functions TypeScript build
