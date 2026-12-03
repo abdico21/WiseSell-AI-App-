@@ -536,3 +536,5 @@ export const updateSellerOrderStatus = onCall(
 );
 
 export { getWiseSellAgentWorkspace, routeWiseSellTask, runWiseSellSupervisor } from "./agent-system.js";
+
+export { reportSellerOrderIssue } from "./report-seller-order-issue.js";
