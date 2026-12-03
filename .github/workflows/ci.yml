@@ -88,6 +88,17 @@ jobs:
           PY
           flutter build apk --debug
 
+      - name: Upload generated Android platform and debug APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wisesell-android-platform-and-debug-apk
+          path: |
+            android/**
+            !android/local.properties
+            build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
   functions:
     name: Firebase Functions TypeScript build
     runs-on: ubuntu-latest
