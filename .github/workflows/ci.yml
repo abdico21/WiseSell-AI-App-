@@ -38,7 +38,51 @@ jobs:
 
       - name: Generate Android platform and compile debug APK
         run: |
-          flutter create . --platforms=android
+          flutter create . --platforms=android --org wisesell.ai --project-name app
+          python3 - <<'PY'
+          from pathlib import Path
+
+          gradle = Path("android/app/build.gradle.kts")
+          kotlin_dsl = gradle.exists()
+          if not kotlin_dsl:
+              gradle = Path("android/app/build.gradle")
+          if not gradle.exists():
+              raise SystemExit("Generated Android app Gradle file was not found.")
+
+          source = gradle.read_text()
+          def insert_into_block(text, block_name, addition):
+              marker = block_name + " {"
+              start = text.find(marker)
+              if start < 0:
+                  raise SystemExit(f"Required Gradle block not found: {block_name}")
+              opening = text.find("{", start)
+              depth = 0
+              for pos in range(opening, len(text)):
+                  if text[pos] == "{":
+                      depth += 1
+                  elif text[pos] == "}":
+                      depth -= 1
+                      if depth == 0:
+                          if addition.strip() not in text[opening + 1:pos]:
+                              return text[:pos] + addition + text[pos:]
+                          return text
+              raise SystemExit(f"Unclosed Gradle block: {block_name}")
+
+          flag = (
+              "\\n        isCoreLibraryDesugaringEnabled = true\\n"
+              if kotlin_dsl else
+              "\\n        coreLibraryDesugaringEnabled true\\n"
+          )
+          source = insert_into_block(source, "compileOptions", flag)
+          dependency = (
+              '\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\\n'
+              if kotlin_dsl else
+              "\\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\\n"
+          )
+          source = insert_into_block(source, "dependencies", dependency)
+          gradle.write_text(source)
+          print(f"Enabled Android core library desugaring in {gradle}")
+          PY
           flutter build apk --debug
 
   functions:
