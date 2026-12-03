@@ -396,7 +396,7 @@ class HomeScreen extends StatelessWidget {
             _FeatureTile(icon: Icons.shopping_cart_outlined, title: l10n.cart, detail: l10n.cartDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
             _FeatureTile(icon: Icons.receipt_long_outlined, title: l10n.orders, detail: l10n.ordersDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
             FutureBuilder<IdTokenResult>(
-              future: user!.getIdTokenResult(),
+              future: user!.getIdTokenResult(true),
               builder: (context, snapshot) {
                 if (snapshot.data?.claims?['admin'] != true) return const SizedBox.shrink();
                 return _FeatureTile(
