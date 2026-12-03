@@ -101,7 +101,6 @@
   "continueCheckout": "ናብ ክፍሊት ቀጽሉ",
   "ordersCreated": "ትእዛዝ ተፈጢሩ",
   "checkoutSuccess": "{count} ትእዛዝ ሸያጢ ተፈጢሩ። ክፍሊት ኣይተኣከበን።",
-  "continue": "ቀጽሉ",
   "viewOrders": "ትእዛዝ ርኣዩ",
   "checkoutFailed": "ትእዛዝ ምውዳእ ኣይተኻእለን።",
   "checkoutRefreshFailed": "ጋሪ ኣሐድሱን እንደገና ፈትኑ።",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "ናይ ክፍሊት መራኸቢ ቅኑዕ ኣይኮነን።",
   "chapaOpenFailed": "Chapa ምኽፋት ኣይተኻእለን።",
   "paymentStartFailed": "ክፍሊት ምጅማር ኣይተኻእለን።",
-  "paymentStartError": "ክፍሊት ምጅማር ኣይተኻእለን: {error}"
+  "paymentStartError": "ክፍሊት ምጅማር ኣይተኻእለን: {error}",
+  "continueLabel": "ቀጽሉ"
 }
