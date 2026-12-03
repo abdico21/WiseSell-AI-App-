@@ -101,7 +101,6 @@
   "continueCheckout": "Continue to checkout",
   "ordersCreated": "Orders created",
   "checkoutSuccess": "Your checkout created {count} seller order(s). Payment has not been collected yet.",
-  "continue": "Continue",
   "viewOrders": "View orders",
   "checkoutFailed": "Checkout could not be completed.",
   "checkoutRefreshFailed": "Checkout could not be completed. Please refresh your cart and try again.",
@@ -126,5 +125,6 @@
   "paymentInvalidLink": "The payment provider returned an invalid checkout link.",
   "chapaOpenFailed": "Could not open Chapa checkout. Please try again.",
   "paymentStartFailed": "Could not start payment.",
-  "paymentStartError": "Could not start payment: {error}"
+  "paymentStartError": "Could not start payment: {error}",
+  "continueLabel": "Continue"
 }
