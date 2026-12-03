@@ -231,5 +231,7 @@
   "applicantDetails": "Applicant details",
   "sellerPhoneLabel": "Phone",
   "sellerCountryLabel": "Country",
-  "sellerDescriptionLabel": "Business description"
+  "sellerDescriptionLabel": "Business description",
+  "sellerRejectedTitle": "Seller application not approved",
+  "sellerRejectedBody": "Your application was not approved. Review the administrator's note below and contact support if you need clarification."
 }
