@@ -182,10 +182,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                                   children: [
                                     Text(data['message'] as String? ?? l10n.noDescription),
                                     const SizedBox(height: 10),
-                                    SelectableText('Issue: ${doc.id}
-Order: ${data['orderId'] ?? '—'}
-Seller: ${data['sellerId'] ?? '—'}
-Buyer: ${data['buyerId'] ?? '—'}'),
+                                    SelectableText('${l10n.adminIssue}: ${doc.id}\n${l10n.adminOrder}: ${data['orderId'] ?? '—'}\n${l10n.adminSeller}: ${data['sellerId'] ?? '—'}\n${l10n.adminBuyer}: ${data['buyerId'] ?? '—'}'),
                                     if (data['latestReviewNote'] is String) ...[
                                       const SizedBox(height: 10),
                                       Text(l10n.latestReviewNote, style: Theme.of(context).textTheme.titleSmall),
