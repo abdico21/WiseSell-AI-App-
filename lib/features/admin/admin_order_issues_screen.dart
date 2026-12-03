@@ -94,6 +94,19 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
 
   String _label(String value) => value.replaceAll('_', ' ').toUpperCase();
 
+  String _categoryLabel(String category, AppLocalizations l10n) {
+    switch (category) {
+      case 'delivery_delay': return l10n.deliveryDelay;
+      case 'damaged_item': return l10n.damagedItem;
+      case 'missing_item': return l10n.missingItem;
+      case 'wrong_item': return l10n.wrongItem;
+      case 'buyer_unavailable': return l10n.buyerUnavailable;
+      case 'address_problem': return l10n.addressProblem;
+      case 'other': return l10n.otherIssue;
+      default: return _label(category);
+    }
+  }
+
   String _statusLabel(String status, AppLocalizations l10n) {
     switch (status) {
       case 'open': return l10n.issueStatusOpen;
@@ -173,7 +186,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                             leading: CircleAvatar(
                               child: Icon(status == 'resolved' ? Icons.check_circle_outline : Icons.flag_outlined),
                             ),
-                            title: Text(_label(data['category'] as String? ?? 'other')),
+                            title: Text(_categoryLabel(data['category'] as String? ?? 'other', l10n)),
                             subtitle: Text('${_statusLabel(status, l10n)} • $date'),
                             children: [
                               Padding(
