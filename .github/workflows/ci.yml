@@ -163,4 +163,4 @@ jobs:
         run: npm install
       - name: Build and test Firebase Functions
         working-directory: functions
-        run: npm test
+        run: |\n          npm test\n          npm run test:security
