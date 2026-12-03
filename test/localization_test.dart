@@ -17,6 +17,8 @@ void main() {
       final strings = await AppLocalizations.delegate.load(locale);
       expect(strings.languageName, isNotEmpty, reason: locale.languageCode);
       expect(strings.myProducts, isNotEmpty, reason: locale.languageCode);
+      expect(strings.sellerVerificationTitle, isNotEmpty, reason: locale.languageCode);
+      expect(strings.submitApplication, isNotEmpty, reason: locale.languageCode);
       expect(strings.searchProducts, isNotEmpty, reason: locale.languageCode);
       expect(strings.shoppingCart, isNotEmpty, reason: locale.languageCode);
       expect(strings.orders, isNotEmpty, reason: locale.languageCode);
