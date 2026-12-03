@@ -231,5 +231,7 @@
   "applicantDetails": "የአመልካች ዝርዝሮች",
   "sellerPhoneLabel": "ስልክ",
   "sellerCountryLabel": "አገር",
-  "sellerDescriptionLabel": "የንግድ መግለጫ"
+  "sellerDescriptionLabel": "የንግድ መግለጫ",
+  "sellerRejectedTitle": "የሻጭ ማመልከቻ አልጸደቀም",
+  "sellerRejectedBody": "ማመልከቻዎ አልጸደቀም። ከታች ያለውን የአስተዳዳሪ ማስታወሻ ይመልከቱ፤ ማብራሪያ ካስፈለገዎት ድጋፍን ያነጋግሩ።"
 }
