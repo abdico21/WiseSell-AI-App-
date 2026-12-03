@@ -40,7 +40,11 @@ export const reportSellerOrderIssue = onCall(
         if (priorIssue.get("orderId") !== orderId) {
           throw new HttpsError("already-exists", "This request key was already used for another order.");
         }
-        return { issueId: issueRef.id, status: "open", repeated: true };
+        return {
+          issueId: issueRef.id,
+          status: typeof priorIssue.get("status") === "string" ? priorIssue.get("status") as string : "open",
+          repeated: true,
+        };
       }
       transaction.create(issueRef, {
         orderId,
