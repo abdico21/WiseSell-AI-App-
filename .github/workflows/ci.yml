@@ -120,6 +120,12 @@ jobs:
           PY
           flutter build apk --debug
 
+      - name: Remove Firebase client configuration before artifact upload
+        if: always()
+        run: |
+          rm -f android/app/google-services.json
+          echo "Removed local Firebase client configuration from the artifact workspace."
+
       - name: Upload generated Android platform and debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
