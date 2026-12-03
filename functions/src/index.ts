@@ -4,7 +4,7 @@ import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import { canAdvanceFulfillment } from "./order-fulfillment.js";
+import { canAdvanceFulfillment, isValidShipmentDetails } from "./order-fulfillment.js";
 
 initializeApp();
 const db = getFirestore();
@@ -495,15 +495,8 @@ export const updateSellerOrderStatus = onCall(
     const nextStatus = request.data?.status;
     const carrierValue = request.data?.carrier;
     const trackingValue = request.data?.trackingNumber;
-    if (carrierValue !== undefined && (typeof carrierValue !== "string" || carrierValue.trim().length > 80)) {
-      throw new HttpsError("invalid-argument", "Carrier must be 80 characters or fewer.");
-    }
-    if (trackingValue !== undefined && (typeof trackingValue !== "string" ||
-        trackingValue.trim().length > 100 || !/^[A-Za-z0-9 ._/#-]*$/.test(trackingValue.trim()))) {
-      throw new HttpsError("invalid-argument", "Tracking number contains unsupported characters or is too long.");
-    }
-    if (nextStatus === "shipped" && trackingValue !== undefined && trackingValue.trim().length === 0) {
-      throw new HttpsError("invalid-argument", "Tracking number cannot be empty.");
+    if (!isValidShipmentDetails(carrierValue, trackingValue)) {
+      throw new HttpsError("invalid-argument", "Shipment carrier or tracking details are invalid.");
     }
     if (typeof orderId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(orderId)) {
       throw new HttpsError("invalid-argument", "A valid order ID is required.");
