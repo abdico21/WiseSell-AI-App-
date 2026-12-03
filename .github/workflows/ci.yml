@@ -169,18 +169,27 @@ jobs:
         working-directory: functions
         run: |
           npm audit --json > npm-audit.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
           node - <<'NODE'
-          const audit = require("./npm-audit.json");
-          const counts = audit.metadata?.vulnerabilities || {};
-          console.log("npm audit severity counts:", JSON.stringify(counts));
-          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
-            console.log(JSON.stringify({
-              name,
-              severity: item.severity,
-              direct: item.isDirect,
-              range: item.range,
-              fixAvailable: item.fixAvailable,
-            }));
+          for (const [label, file] of [
+            ["all dependencies", "./npm-audit.json"],
+            ["production dependencies only", "./npm-audit-production.json"],
+          ]) {
+            const audit = require(file);
+            const counts = audit.metadata?.vulnerabilities || {};
+            console.log(`npm audit severity counts (${label}):`, JSON.stringify(counts));
+            for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
+              console.log(JSON.stringify({
+                scope: label,
+                name,
+                severity: item.severity,
+                direct: item.isDirect,
+                range: item.range,
+                via: item.via,
+                nodes: item.nodes,
+                fixAvailable: item.fixAvailable,
+              }));
+            }
           }
           NODE
 
