@@ -175,5 +175,19 @@
   "shipmentCarrier": "የማጓጓዣ ኩባንያ",
   "trackingNumber": "የክትትል ቁጥር",
   "shipmentDetailsTitle": "የማጓጓዣ ዝርዝሮች",
-  "shipmentDetailsOptional": "የማጓጓዣ ዝርዝሮችን ያክሉ (አማራጭ)"
+  "shipmentDetailsOptional": "የማጓጓዣ ዝርዝሮችን ያክሉ (አማራጭ)",
+  "reportOrderIssue": "የትዕዛዝ ችግር ሪፖርት አድርግ",
+  "issueType": "የችግሩ አይነት",
+  "deliveryDelay": "የማድረስ መዘግየት",
+  "damagedItem": "የተበላሸ እቃ",
+  "missingItem": "የጎደለ እቃ",
+  "wrongItem": "የተሳሳተ እቃ",
+  "buyerUnavailable": "ገዢው አይገኝም",
+  "addressProblem": "የአድራሻ ችግር",
+  "otherIssue": "ሌላ",
+  "describeIssue": "ችግሩን ይግለጹ (ቢያንስ 10 ቁምፊዎች)",
+  "submitReport": "ሪፖርት አስገባ",
+  "submittingReport": "ሪፖርት በመላክ ላይ…",
+  "issueReportSubmitted": "የችግር ሪፖርቱ ለግምገማ ተልኳል።",
+  "issueReportFailed": "የችግር ሪፖርቱን ማስገባት አልተቻለም።"
 }
