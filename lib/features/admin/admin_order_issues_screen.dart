@@ -27,7 +27,8 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
   }
 
   Future<void> _reviewIssue(String issueId, String nextStatus) async {
-    final l10n = AppLocalizations.of(context);\n    final noteController = TextEditingController();
+    final l10n = AppLocalizations.of(context);
+    final noteController = TextEditingController();
     final isResolution = nextStatus == 'resolved';
     final note = await showDialog<String>(
       context: context,
@@ -40,7 +41,7 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
             maxLines: 6,
             maxLength: 1000,
             onChanged: (_) => setDialogState(() {}),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: l10n.reviewNoteLabel,
               border: OutlineInputBorder(),
             ),
@@ -91,7 +92,16 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
     }
   }
 
-  String _label(String value) => value.replaceAll('_', ' ').toUpperCase();\n\n  String _statusLabel(String status, AppLocalizations l10n) {\n    switch (status) {\n      case 'open': return l10n.issueStatusOpen;\n      case 'under_review': return l10n.issueStatusUnderReview;\n      case 'resolved': return l10n.issueStatusResolved;\n      default: return _label(status);\n    }\n  }
+  String _label(String value) => value.replaceAll('_', ' ').toUpperCase();
+
+  String _statusLabel(String status, AppLocalizations l10n) {
+    switch (status) {
+      case 'open': return l10n.issueStatusOpen;
+      case 'under_review': return l10n.issueStatusUnderReview;
+      case 'resolved': return l10n.issueStatusResolved;
+      default: return _label(status);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +182,10 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                                   children: [
                                     Text(data['message'] as String? ?? l10n.noDescription),
                                     const SizedBox(height: 10),
-                                    SelectableText('Issue: ${doc.id}\nOrder: ${data['orderId'] ?? '—'}\nSeller: ${data['sellerId'] ?? '—'}\nBuyer: ${data['buyerId'] ?? '—'}'),
+                                    SelectableText('Issue: ${doc.id}
+Order: ${data['orderId'] ?? '—'}
+Seller: ${data['sellerId'] ?? '—'}
+Buyer: ${data['buyerId'] ?? '—'}'),
                                     if (data['latestReviewNote'] is String) ...[
                                       const SizedBox(height: 10),
                                       Text(l10n.latestReviewNote, style: Theme.of(context).textTheme.titleSmall),
@@ -197,7 +210,8 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                                               contentPadding: EdgeInsets.zero,
                                               leading: const Icon(Icons.history),
                                               title: Text(_label(item['action'] as String? ?? 'review')),
-                                              subtitle: Text('${item['note'] ?? ''}\n${item['actorId'] ?? ''} • $when'),
+                                              subtitle: Text('${item['note'] ?? ''}
+${item['actorId'] ?? ''} • $when'),
                                             );
                                           }).toList(),
                                         );
@@ -223,8 +237,8 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
                                         ],
                                       ),
                                       const SizedBox(height: 8),
-                                      const Text(
-                                        'This records an administrative decision only. It does not refund, cancel, or change inventory.',
+                                      Text(
+                                        l10n.issueAdminBoundary,
                                         style: TextStyle(fontSize: 12, color: Colors.black54),
                                       ),
                                     ],
