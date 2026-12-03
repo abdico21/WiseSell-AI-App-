@@ -69,9 +69,9 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         Padding(
           padding: const EdgeInsets.all(16),
           child: SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text(l10n.purchases), icon: Icon(Icons.shopping_bag_outlined)),
-              ButtonSegment(value: true, label: Text(l10n.sales), icon: Icon(Icons.storefront_outlined)),
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.purchases), icon: const Icon(Icons.shopping_bag_outlined)),
+              ButtonSegment(value: true, label: Text(l10n.sales), icon: const Icon(Icons.storefront_outlined)),
             ],
             selected: {_selling},
             onSelectionChanged: (values) => setState(() => _selling = values.first),
