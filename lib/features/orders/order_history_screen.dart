@@ -57,13 +57,62 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     return text.length <= 8 ? text : text.substring(0, 8);
   }
 
+  Future<Map<String, String>?> _askShipmentDetails() async {
+    final l10n = AppLocalizations.of(context);
+    final carrier = TextEditingController();
+    final tracking = TextEditingController();
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.shipmentDetailsTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.shipmentDetailsOptional),
+            const SizedBox(height: 12),
+            TextField(
+              controller: carrier,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: l10n.shipmentCarrier),
+            ),
+            TextField(
+              controller: tracking,
+              maxLength: 100,
+              decoration: InputDecoration(labelText: l10n.trackingNumber),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, {
+              if (carrier.text.trim().isNotEmpty) 'carrier': carrier.text.trim(),
+              if (tracking.text.trim().isNotEmpty) 'trackingNumber': tracking.text.trim(),
+            }),
+            child: Text(l10n.continueLabel),
+          ),
+        ],
+      ),
+    );
+    carrier.dispose();
+    tracking.dispose();
+    return result;
+  }
+
   Future<void> _advanceOrder(String orderId, String status) async {
     final l10n = AppLocalizations.of(context);
+    Map<String, String> shipment = {};
+    if (status == 'shipped') {
+      final details = await _askShipmentDetails();
+      if (details == null || !mounted) return;
+      shipment = details;
+    }
     setState(() => _updatingOrderId = orderId);
     try {
       await FirebaseFunctions.instanceFor(region: 'us-central1')
           .httpsCallable('updateSellerOrderStatus')
-          .call({'orderId': orderId, 'status': status});
+          .call({'orderId': orderId, 'status': status, ...shipment});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(status == 'shipped' ? l10n.markShipped : l10n.markDelivered)),
@@ -158,6 +207,20 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 ? l10n.updatingOrder
                                 : data['status'] == 'processing' ? l10n.markShipped : l10n.markDelivered),
                           ),
+                        ),
+                      ),
+                    if (!_selling && data['status'] == 'shipped' &&
+                        (data['shipmentCarrier'] is String || data['trackingNumber'] is String))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (data['shipmentCarrier'] is String)
+                              Text('${l10n.shipmentCarrier}: ${data['shipmentCarrier']}'),
+                            if (data['trackingNumber'] is String)
+                              SelectableText('${l10n.trackingNumber}: ${data['trackingNumber']}'),
+                          ],
                         ),
                       ),
                     if (!_selling && data['status'] == 'pending_payment' && data['paymentStatus'] == 'unpaid')
