@@ -37,6 +37,10 @@ void main() {
       expect(strings.aiHandoffTitle, isNotEmpty, reason: locale.languageCode);
       expect(strings.aiTaskBuyer, isNotEmpty, reason: locale.languageCode);
       expect(strings.aiTaskAudio, isNotEmpty, reason: locale.languageCode);
+      expect(strings.markShipped, isNotEmpty, reason: locale.languageCode);
+      expect(strings.markDelivered, isNotEmpty, reason: locale.languageCode);
+      expect(strings.updatingOrder, isNotEmpty, reason: locale.languageCode);
+      expect(strings.fulfillmentUpdateFailed, isNotEmpty, reason: locale.languageCode);
       expect(strings.stockLabel(5), contains('5'), reason: locale.languageCode);
       expect(strings.checkoutSuccess(1), isNotEmpty, reason: locale.languageCode);
       expect(strings.paymentStartError('network'), contains('network'), reason: locale.languageCode);
