@@ -126,6 +126,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
     if (!_formKey.currentState!.validate()) return;
     setState(() { _busy = true; _error = null; });
     try {
@@ -151,6 +152,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _resetPassword() async {
+    final l10n = AppLocalizations.of(context);
     final email = _email.text.trim();
     if (email.isEmpty || !email.contains('@')) {
       setState(() => _error = l10n.enterEmailFirst);
@@ -160,7 +162,7 @@ class _SignInScreenState extends State<SignInScreen> {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text(l10n.resetSent)),
+          SnackBar(content: Text(l10n.resetSent)),
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -202,7 +204,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(labelText: l10n.emailAddress, prefixIcon: Icon(Icons.email_outlined)),
+                          decoration: InputDecoration(labelText: l10n.emailAddress, prefixIcon: const Icon(Icons.email_outlined)),
                           validator: (v) => v == null || !v.contains('@') ? l10n.invalidEmail : null,
                         ),
                         const SizedBox(height: 14),
@@ -210,7 +212,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           controller: _password,
                           obscureText: true,
                           autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
-                          decoration: const InputDecoration(labelText: l10n.password, prefixIcon: Icon(Icons.lock_outline)),
+                          decoration: InputDecoration(labelText: l10n.password, prefixIcon: const Icon(Icons.lock_outline)),
                           validator: (v) => v == null || v.length < 6 ? l10n.shortPassword : null,
                         ),
                         if (_error != null) ...[
@@ -227,7 +229,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                         if (!_register)
-                          TextButton(onPressed: _resetPassword, child: const Text(l10n.forgotPassword)),
+                          TextButton(onPressed: _resetPassword, child: Text(l10n.forgotPassword)),
                         TextButton(
                           onPressed: _busy ? null : () => setState(() { _register = !_register; _error = null; }),
                           child: Text(_register ? l10n.existingAccount : l10n.newAccount),
@@ -300,7 +302,7 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Text(l10n.commandCenter, style: Theme.of(context).textTheme.titleMedium),
                         const SizedBox(height: 4),
-                        const Text(l10n.commandCenterDetail),
+                        Text(l10n.commandCenterDetail),
                       ],
                     )),
                   ],
@@ -315,11 +317,11 @@ class HomeScreen extends StatelessWidget {
             _FeatureTile(icon: Icons.storefront_outlined, title: l10n.marketplace, detail: l10n.marketplaceDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MarketplaceScreen()))),
             _FeatureTile(icon: Icons.shopping_cart_outlined, title: l10n.cart, detail: l10n.cartDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen()))),
             _FeatureTile(icon: Icons.receipt_long_outlined, title: l10n.orders, detail: l10n.ordersDetail, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()))),
-            const _FeatureTile(icon: Icons.campaign_outlined, title: l10n.socialCampaigns, detail: l10n.campaignsDetail),
-            const _FeatureTile(icon: Icons.insights_outlined, title: l10n.businessInsights, detail: l10n.insightsDetail),
-            const _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail),
+            _FeatureTile(icon: Icons.campaign_outlined, title: l10n.socialCampaigns, detail: l10n.campaignsDetail),
+            _FeatureTile(icon: Icons.insights_outlined, title: l10n.businessInsights, detail: l10n.insightsDetail),
+            _FeatureTile(icon: Icons.smart_toy_outlined, title: l10n.aiAssistant, detail: l10n.assistantDetail),
             const SizedBox(height: 12),
-            const Text(l10n.placeholderNotice,
+            Text(l10n.placeholderNotice,
               style: TextStyle(color: Colors.black54, fontSize: 12)),
           ],
         ),
