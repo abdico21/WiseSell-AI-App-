@@ -16,6 +16,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   bool _selling = false;
   String? _payingOrderId;
   String? _updatingOrderId;
+  String? _reportingOrderId;
   final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
@@ -98,6 +99,103 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
     carrier.dispose();
     tracking.dispose();
     return result;
+  }
+
+  Future<void> _reportOrderIssue(String orderId) async {
+    final description = TextEditingController();
+    var category = 'delivery_delay';
+    final report = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Report order issue'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: category,
+                  decoration: const InputDecoration(labelText: 'Issue type'),
+                  items: const [
+                    DropdownMenuItem(value: 'delivery_delay', child: Text('Delivery delay')),
+                    DropdownMenuItem(value: 'damaged_item', child: Text('Damaged item')),
+                    DropdownMenuItem(value: 'missing_item', child: Text('Missing item')),
+                    DropdownMenuItem(value: 'wrong_item', child: Text('Wrong item')),
+                    DropdownMenuItem(value: 'buyer_unavailable', child: Text('Buyer unavailable')),
+                    DropdownMenuItem(value: 'address_problem', child: Text('Address problem')),
+                    DropdownMenuItem(value: 'other', child: Text('Other')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setDialogState(() => category = value);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: description,
+                  minLines: 3,
+                  maxLines: 5,
+                  maxLength: 1000,
+                  decoration: const InputDecoration(
+                    labelText: 'Describe the issue (at least 10 characters)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: description.text.trim().length < 10
+                  ? null
+                  : () => Navigator.pop(dialogContext, {
+                      'category': category,
+                      'message': description.text.trim(),
+                    }),
+              child: const Text('Submit report'),
+            ),
+          ],
+        ),
+      ),
+    );
+    description.dispose();
+    if (report == null || !mounted) return;
+
+    setState(() => _reportingOrderId = orderId);
+    try {
+      final random = Random.secure();
+      final key = '${DateTime.now().microsecondsSinceEpoch}_${random.nextInt(1 << 32)}';
+      await FirebaseFunctions.instanceFor(region: 'us-central1')
+          .httpsCallable('reportSellerOrderIssue')
+          .call({
+            'orderId': orderId,
+            'category': report['category'],
+            'message': report['message'],
+            'idempotencyKey': key,
+          });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Issue report submitted for review.')),
+        );
+      }
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message ?? 'Could not submit issue report.')),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not submit issue report.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _reportingOrderId = null);
+    }
   }
 
   Future<void> _advanceOrder(String orderId, String status) async {
@@ -206,6 +304,25 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                             label: Text(_updatingOrderId == doc.id
                                 ? l10n.updatingOrder
                                 : data['status'] == 'processing' ? l10n.markShipped : l10n.markDelivered),
+                          ),
+                        ),
+                      ),
+                    if (_selling && data['paymentStatus'] == 'paid' &&
+                        ['processing', 'shipped', 'delivered'].contains(data['status']))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _reportingOrderId == doc.id
+                                ? null
+                                : () => _reportOrderIssue(doc.id),
+                            icon: _reportingOrderId == doc.id
+                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.flag_outlined),
+                            label: Text(_reportingOrderId == doc.id
+                                ? 'Submitting report…'
+                                : 'Report order issue'),
                           ),
                         ),
                       ),
