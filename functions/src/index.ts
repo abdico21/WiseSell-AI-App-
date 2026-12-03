@@ -1,10 +1,11 @@
-import { randomBytes, createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { canAdvanceFulfillment, isValidShipmentDetails } from "./order-fulfillment.js";
+import { chapaWebhookDeliveryId, isSuccessfulChapaPaymentWebhook, verifyChapaWebhookSignature } from "./chapa-webhook.js";
 
 initializeApp();
 const db = getFirestore();
@@ -364,28 +365,21 @@ export const chapaPaymentWebhook = onRequest(
     }
     const webhookSecret = CHAPA_WEBHOOK_SECRET.value();
     const signature = req.get("x-chapa-signature");
-    if (!webhookSecret || !signature || !/^[a-f0-9]{64}$/i.test(signature)) {
+    if (!verifyChapaWebhookSignature(req.rawBody, signature, webhookSecret)) {
       res.status(401).send("Unauthorized");
-      return;
-    }
-    const expected = createHmac("sha256", webhookSecret).update(req.rawBody).digest();
-    const received = Buffer.from(signature, "hex");
-    if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
-      res.status(401).send("Invalid signature");
       return;
     }
 
     const payload = req.body as {
       webhook_type?: string; event?: string; merchant_reference?: string;
-      chapa_reference?: string; status?: string;
+      chapa_reference?: string; status?: string; mode?: string;
     };
-    if (payload.webhook_type !== "payment" || payload.event !== "payment.success" ||
-        payload.status !== "success" || typeof payload.merchant_reference !== "string") {
+    if (!isSuccessfulChapaPaymentWebhook(payload)) {
       res.status(200).send("Ignored");
       return;
     }
     const merchantReference = payload.merchant_reference;
-    const deliveryHash = createHash("sha256").update(req.rawBody).digest("hex");
+    const deliveryHash = chapaWebhookDeliveryId(req.rawBody);
     const webhookEventRef = db.collection("chapaWebhookEvents").doc(deliveryHash);
     const priorDelivery = await webhookEventRef.get();
     if (priorDelivery.exists) {
