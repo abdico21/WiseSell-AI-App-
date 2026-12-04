@@ -27,6 +27,11 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
   }
 
   Future<void> _reviewIssue(String issueId, String nextStatus) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Admin issue reviews require the backend, which is disabled in free mode.')),
+    );
+    return;
+    // ignore: dead_code
     final l10n = AppLocalizations.of(context);
     final noteController = TextEditingController();
     final isResolution = nextStatus == 'resolved';
