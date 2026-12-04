@@ -1,7 +1,5 @@
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
@@ -38,42 +36,11 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _checkout(List<QueryDocumentSnapshot<Map<String, dynamic>>> items) async {
-    final l10n = AppLocalizations.of(context);
-    if (_checkingOut || items.isEmpty) return;
-    setState(() { _checkingOut = true; _checkoutError = null; });
-    try {
-      final callable = FirebaseFunctions.instance.httpsCallable('createCheckoutOrders');
-      final result = await callable.call({
-        'items': items.map((item) => {
-          'productId': item.id,
-          'quantity': (item.data()['quantity'] as num?)?.toInt() ?? 1,
-        }).toList(),
-        'idempotencyKey': _idempotencyKey(),
-      });
-      final data = Map<String, dynamic>.from(result.data as Map);
-      final ids = (data['orderIds'] as List<dynamic>? ?? []).cast<String>();
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.ordersCreated),
-          content: Text(l10n.checkoutSuccess(ids.length)),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.continueLabel)),
-            FilledButton(onPressed: () {
-              Navigator.pop(dialogContext);
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderHistoryScreen()));
-            }, child: Text(l10n.viewOrders)),
-          ],
-        ),
-      );
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) setState(() => _checkoutError = error.message ?? l10n.checkoutFailed);
-    } catch (_) {
-      if (mounted) setState(() => _checkoutError = l10n.checkoutRefreshFailed);
-    } finally {
-      if (mounted) setState(() => _checkingOut = false);
-    }
+    if (items.isEmpty || !mounted) return;
+    setState(() {
+      _checkoutError = 'Checkout is unavailable in the free Firebase Spark configuration. No order was created.';
+      _checkingOut = false;
+    });
   }
 
   @override
@@ -113,11 +80,11 @@ class _CartScreenState extends State<CartScreen> {
             )),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: _checkingOut ? null : () => _checkout(items),
+              onPressed: null,
               icon: _checkingOut
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.lock_outline),
-              label: Text(_checkingOut ? l10n.creatingOrders : l10n.continueCheckout),
+              label: const Text('Checkout unavailable in free mode'),
             ),
           ],
         );
