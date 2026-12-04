@@ -68,10 +68,8 @@ class _CartScreenState extends State<CartScreen> {
             )),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: null,
-              icon: _checkingOut
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.lock_outline),
+              onPressed: () => _checkout(items),
+              icon: const Icon(Icons.lock_outline),
               label: const Text('Checkout unavailable in free mode'),
             ),
           ],
