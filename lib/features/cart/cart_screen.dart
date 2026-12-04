@@ -12,8 +12,6 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  bool _checkingOut = false;
-  String? _checkoutError;
 
   CollectionReference<Map<String, dynamic>> get _items => FirebaseFirestore.instance
       .collection('carts')
@@ -32,10 +30,9 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _checkout(List<QueryDocumentSnapshot<Map<String, dynamic>>> items) async {
     if (items.isEmpty || !mounted) return;
-    setState(() {
-      _checkoutError = 'Checkout is unavailable in the free Firebase Spark configuration. No order was created.';
-      _checkingOut = false;
-    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Checkout is unavailable in the free Firebase Spark configuration. No order was created.')),
+    );
   }
 
   @override
@@ -64,10 +61,6 @@ class _CartScreenState extends State<CartScreen> {
               _CartLine(productId: item.id,
                 quantity: (item.data()['quantity'] as num?)?.toInt() ?? 1,
                 onChanged: (value) => _change(item.id, value)),
-            if (_checkoutError != null) ...[
-              const SizedBox(height: 8),
-              Text(_checkoutError!, style: const TextStyle(color: Colors.red)),
-            ],
             const SizedBox(height: 12),
             Card(child: Padding(
               padding: const EdgeInsets.all(16),
