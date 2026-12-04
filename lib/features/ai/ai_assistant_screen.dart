@@ -59,39 +59,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final text = _message.text.trim();
     if (text.isEmpty || text.length > 6000 || _busy) return;
     setState(() {
-      _busy = true;
       _answer = null;
-      _notice = null;
       _handoffs = const [];
+      _notice = null;
+      _busy = false;
     });
-    try {
-      final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('runWiseSellSupervisor');
-      final result = await callable.call(<String, dynamic>{
-        'task': _task,
-        'language': _language,
-        'message': text,
-      });
-      final data = Map<String, dynamic>.from(result.data as Map);
-      if (!mounted) return;
-      setState(() {
-        _answer = data['answer'] as String? ?? '';
-        _handoffs = (data['handoffSequence'] as List<dynamic>? ?? [])
-            .map((item) => item.toString())
-            .toList();
-        _notice = data['capabilitiesNotice'] as String?;
-      });
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) {
-        setState(() => _answer = error.message ?? error.code);
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() => _answer = AppLocalizations.of(context).genericError);
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    setState(() {
+      _answer = 'The AI assistant backend is not enabled in the free Firebase Spark configuration. No request was sent.';
+    });
   }
 
   @override
