@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -20,6 +19,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Online payment is unavailable in the free Firebase Spark configuration.')),
+    );
+    return;
+    // Paid payment-session backend intentionally disabled in Spark mode.
+    // ignore: dead_code
     final l10n = AppLocalizations.of(context);
     setState(() => _payingOrderId = orderId);
     final random = Random.secure();
@@ -102,6 +107,11 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Future<void> _reportOrderIssue(String orderId) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Order issue submission requires the backend, which is disabled in free mode.')),
+    );
+    return;
+    // ignore: dead_code
     final l10n = AppLocalizations.of(context);
     final description = TextEditingController();
     var category = 'delivery_delay';
@@ -201,6 +211,11 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Future<void> _advanceOrder(String orderId, String status) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Seller order updates require the backend, which is disabled in free mode.')),
+    );
+    return;
+    // ignore: dead_code
     final l10n = AppLocalizations.of(context);
     Map<String, String> shipment = {};
     if (status == 'shipped') {
