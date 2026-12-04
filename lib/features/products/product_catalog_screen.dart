@@ -215,7 +215,9 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           } on FirebaseException catch (e) {
             if (productId == null) {
-              try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
+              try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException {
+                // Best-effort cleanup if a new product save fails.
+              }
             }
             setState(() { busy = false; error = e.message ?? l10n.firebaseFailed; });
           } catch (_) {
