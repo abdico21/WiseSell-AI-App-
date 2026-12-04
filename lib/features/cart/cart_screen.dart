@@ -29,11 +29,6 @@ class _CartScreenState extends State<CartScreen> {
     }
   }
 
-  String _idempotencyKey() {
-    final random = Random.secure();
-    final suffix = List.generate(24, (_) => random.nextInt(16).toRadixString(16)).join();
-    return '${DateTime.now().microsecondsSinceEpoch}_$suffix';
-  }
 
   Future<void> _checkout(List<QueryDocumentSnapshot<Map<String, dynamic>>> items) async {
     if (items.isEmpty || !mounted) return;
