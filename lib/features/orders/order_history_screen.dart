@@ -19,43 +19,10 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Online payment is unavailable in the free Firebase Spark configuration.')),
     );
-    return;
-    // Paid payment-session backend intentionally disabled in Spark mode.
-    // ignore: dead_code
-    final l10n = AppLocalizations.of(context);
-    setState(() => _payingOrderId = orderId);
-    final random = Random.secure();
-    final key = _paymentKeys.putIfAbsent(orderId, () =>
-      '${DateTime.now().microsecondsSinceEpoch}_${random.nextInt(1 << 32)}');
-    try {
-      final callable = FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('createChapaPaymentSession');
-      final result = await callable.call({'orderId': orderId, 'idempotencyKey': key});
-      final url = result.data is Map ? (result.data as Map)['checkoutUrl'] : null;
-      final uri = url is String ? Uri.tryParse(url) : null;
-      if (uri == null || uri.scheme != 'https' || uri.host != 'checkout.chapa.global') {
-        throw StateError(l10n.paymentInvalidLink);
-      }
-      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!opened && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.chapaOpenFailed)),
-        );
-      }
-    } on FirebaseFunctionsException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? l10n.paymentStartFailed)),
-      );
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.paymentStartError(e.toString()))),
-      );
-    } finally {
-      if (mounted) setState(() => _payingOrderId = null);
-    }
   }
 
   String _shortId(Object? value) {
@@ -107,147 +74,17 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   }
 
   Future<void> _reportOrderIssue(String orderId) async {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Order issue submission requires the backend, which is disabled in free mode.')),
+      const SnackBar(content: Text('Order issue reporting requires a backend, which is disabled in free mode.')),
     );
-    return;
-    // ignore: dead_code
-    final l10n = AppLocalizations.of(context);
-    final description = TextEditingController();
-    var category = 'delivery_delay';
-    final report = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(l10n.reportOrderIssue),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  decoration: InputDecoration(labelText: l10n.issueType),
-                  items: [
-                    DropdownMenuItem(value: 'delivery_delay', child: Text(l10n.deliveryDelay)),
-                    DropdownMenuItem(value: 'damaged_item', child: Text(l10n.damagedItem)),
-                    DropdownMenuItem(value: 'missing_item', child: Text(l10n.missingItem)),
-                    DropdownMenuItem(value: 'wrong_item', child: Text(l10n.wrongItem)),
-                    DropdownMenuItem(value: 'buyer_unavailable', child: Text(l10n.buyerUnavailable)),
-                    DropdownMenuItem(value: 'address_problem', child: Text(l10n.addressProblem)),
-                    DropdownMenuItem(value: 'other', child: Text(l10n.otherIssue)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) setDialogState(() => category = value);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: description,
-                  minLines: 3,
-                  maxLines: 5,
-                  maxLength: 1000,
-                  onChanged: (_) => setDialogState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l10n.describeIssue,
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: description.text.trim().length < 10
-                  ? null
-                  : () => Navigator.pop(dialogContext, {
-                      'category': category,
-                      'message': description.text.trim(),
-                    }),
-              child: Text(l10n.submitReport),
-            ),
-          ],
-        ),
-      ),
-    );
-    description.dispose();
-    if (report == null || !mounted) return;
-
-    setState(() => _reportingOrderId = orderId);
-    try {
-      final random = Random.secure();
-      final key = '${DateTime.now().microsecondsSinceEpoch}_${random.nextInt(1 << 32)}';
-      await FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('reportSellerOrderIssue')
-          .call({
-            'orderId': orderId,
-            'category': report['category'],
-            'message': report['message'],
-            'idempotencyKey': key,
-          });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.issueReportSubmitted)),
-        );
-      }
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? l10n.issueReportFailed)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.issueReportFailed)),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _reportingOrderId = null);
-    }
   }
 
   Future<void> _advanceOrder(String orderId, String status) async {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Seller order updates require the backend, which is disabled in free mode.')),
+      const SnackBar(content: Text('Seller order updates require a backend, which is disabled in free mode.')),
     );
-    return;
-    // ignore: dead_code
-    final l10n = AppLocalizations.of(context);
-    Map<String, String> shipment = {};
-    if (status == 'shipped') {
-      final details = await _askShipmentDetails();
-      if (details == null || !mounted) return;
-      shipment = details;
-    }
-    setState(() => _updatingOrderId = orderId);
-    try {
-      await FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('updateSellerOrderStatus')
-          .call({'orderId': orderId, 'status': status, ...shipment});
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(status == 'shipped' ? l10n.markShipped : l10n.markDelivered)),
-        );
-      }
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? l10n.fulfillmentUpdateFailed)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.fulfillmentUpdateFailed)),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _updatingOrderId = null);
-    }
   }
 
   @override
