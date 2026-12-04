@@ -1,4 +1,3 @@
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -59,13 +58,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final text = _message.text.trim();
     if (text.isEmpty || text.length > 6000 || _busy) return;
     setState(() {
-      _answer = null;
+      _answer = 'The AI assistant backend is not enabled in the free Firebase Spark configuration. No request was sent.';
       _handoffs = const [];
       _notice = null;
       _busy = false;
-    });
-    setState(() {
-      _answer = 'The AI assistant backend is not enabled in the free Firebase Spark configuration. No request was sent.';
     });
   }
 
