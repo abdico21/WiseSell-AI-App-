@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/app_localizations.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
@@ -15,7 +14,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   String? _payingOrderId;
   String? _updatingOrderId;
   String? _reportingOrderId;
-  final Map<String, String> _paymentKeys = {}; 
 
   Future<void> _payForOrder(String orderId) async {
     if (!mounted) return;
@@ -27,49 +25,6 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   String _shortId(Object? value) {
     final text = value?.toString() ?? '';
     return text.length <= 8 ? text : text.substring(0, 8);
-  }
-
-  Future<Map<String, String>?> _askShipmentDetails() async {
-    final l10n = AppLocalizations.of(context);
-    final carrier = TextEditingController();
-    final tracking = TextEditingController();
-    final result = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.shipmentDetailsTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.shipmentDetailsOptional),
-            const SizedBox(height: 12),
-            TextField(
-              controller: carrier,
-              maxLength: 80,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.shipmentCarrier),
-            ),
-            TextField(
-              controller: tracking,
-              maxLength: 100,
-              decoration: InputDecoration(labelText: l10n.trackingNumber),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, {
-              if (carrier.text.trim().isNotEmpty) 'carrier': carrier.text.trim(),
-              if (tracking.text.trim().isNotEmpty) 'trackingNumber': tracking.text.trim(),
-            }),
-            child: Text(l10n.continueLabel),
-          ),
-        ],
-      ),
-    );
-    carrier.dispose();
-    tracking.dispose();
-    return result;
   }
 
   Future<void> _reportOrderIssue(String orderId) async {
