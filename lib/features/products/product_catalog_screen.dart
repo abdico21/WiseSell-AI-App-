@@ -214,17 +214,11 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
             }
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           } on FirebaseException catch (e) {
-            for (final url in uploaded) {
-              try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
-            }
             if (productId == null) {
               try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
             }
             setState(() { busy = false; error = e.message ?? l10n.firebaseFailed; });
           } catch (_) {
-            for (final url in uploaded) {
-              try { await FirebaseStorage.instance.refFromURL(url).delete(); } on FirebaseException { }
-            }
             if (productId == null) {
               try { await FirebaseFirestore.instance.collection('products').doc(id).delete(); } on FirebaseException { }
             }
