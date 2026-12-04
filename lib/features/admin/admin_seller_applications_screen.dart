@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
@@ -26,80 +25,10 @@ class _AdminSellerApplicationsScreenState extends State<AdminSellerApplicationsS
     String userId,
     String decision,
   ) async {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Seller application reviews require the backend, which is disabled in free mode.')),
+      const SnackBar(content: Text('Seller application reviews require a backend, which is disabled in free mode.')),
     );
-    return;
-    // ignore: dead_code
-    final l10n = AppLocalizations.of(context);
-    final noteController = TextEditingController();
-    final note = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
-          content: TextField(
-            controller: noteController,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 1000,
-            onChanged: (_) => setDialogState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.sellerReviewNote,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: noteController.text.trim().length < 10
-                  ? null
-                  : () => Navigator.pop(dialogContext, noteController.text.trim()),
-              child: Text(decision == 'approved' ? l10n.approveSeller : l10n.rejectSeller),
-            ),
-          ],
-        ),
-      ),
-    );
-    noteController.dispose();
-    if (note == null || note.trim().length < 10 || !mounted) return;
-
-    setState(() => _reviewingUserId = userId);
-    try {
-      await FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('reviewSellerApplication')
-          .call({
-        'userId': userId,
-        'decision': decision,
-        'reviewNote': note.trim(),
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(
-            decision == 'approved'
-                ? l10n.sellerApplicationApproved
-                : l10n.sellerApplicationRejected,
-          )),
-        );
-      }
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? l10n.sellerApplicationReviewFailed)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.sellerApplicationReviewFailed)),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _reviewingUserId = null);
-    }
   }
 
   @override
