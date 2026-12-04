@@ -1,10 +1,7 @@
-import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ProductCatalogScreen extends StatelessWidget {
   const ProductCatalogScreen({super.key});
@@ -68,27 +65,7 @@ class ProductCatalogScreen extends StatelessWidget {
                       ));
                       if (confirmed == true) {
                         try {
-                          final failedImageUrls = <String>[];
-                          for (final url in urls) {
-                            try {
-                              await FirebaseStorage.instance.refFromURL(url).delete();
-                            } on FirebaseException {
-                              failedImageUrls.add(url);
-                            }
-                          }
-                          if (failedImageUrls.isNotEmpty) {
-                            await doc.reference.update({
-                              'imageUrls': failedImageUrls,
-                              'updatedAt': FieldValue.serverTimestamp(),
-                            });
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(l10n.someImagesFailed)),
-                              );
-                            }
-                          } else {
-                            await doc.reference.delete();
-                          }
+                          await doc.reference.delete();
                         } on FirebaseException catch (e) {
                           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Delete failed.')));
                         }
@@ -120,8 +97,7 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
   final stock = TextEditingController(text: (initial?['stockQuantity'] ?? 0).toString());
   var trackInventory = initial?['trackInventory'] as bool? ?? false;
   final urls = (initial?['imageUrls'] as List<dynamic>? ?? []).whereType<String>().toList();
-  final picked = <XFile>[];
-  final picker = ImagePicker();
+  final imageUrl = TextEditingController();
   var busy = false;
   var error = '';
 
@@ -168,32 +144,43 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
                 ),
             ],
           )),
-          Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
-            onPressed: busy || urls.length + picked.length >= 8 ? null : () async {
-              final files = await picker.pickMultiImage(imageQuality: 85);
-              if (files.isNotEmpty && context.mounted) setState(() {
-                final remaining = 8 - urls.length - picked.length;
-                picked.addAll(files.take(remaining));
-              });
-            },
-            icon: const Icon(Icons.add_photo_alternate_outlined), label: Text(l10n.addImages))),
+          TextField(
+            controller: imageUrl,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Product image HTTPS URL',
+              hintText: 'https://example.com/product.jpg',
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: busy || urls.length >= 8 ? null : () {
+                final value = imageUrl.text.trim();
+                final uri = Uri.tryParse(value);
+                if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+                  setState(() => error = 'Enter a valid HTTPS image URL.');
+                  return;
+                }
+                if (urls.contains(value)) {
+                  setState(() => error = 'That image URL is already added.');
+                  return;
+                }
+                setState(() {
+                  urls.add(value);
+                  imageUrl.clear();
+                  error = '';
+                });
+              },
+              icon: const Icon(Icons.add_link),
+              label: const Text('Add image URL'),
+            ),
+          ),
           Wrap(spacing: 8, children: [
             ...urls.asMap().entries.map((e) => Stack(children: [
               ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(e.value, width: 58, height: 58, fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => const SizedBox(width: 58, height: 58, child: Icon(Icons.broken_image)))),
               Positioned(right: 0, child: InkWell(onTap: busy ? null : () => setState(() => urls.removeAt(e.key)), child: const Icon(Icons.cancel, color: Colors.red))),
-            ])),
-            ...picked.asMap().entries.map((e) => Stack(children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: FutureBuilder<Uint8List>(
-                  future: e.value.readAsBytes(),
-                  builder: (context, snapshot) => snapshot.hasData
-                      ? Image.memory(snapshot.data!, width: 58, height: 58, fit: BoxFit.cover)
-                      : const SizedBox(width: 58, height: 58, child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-                ),
-              ),
-              Positioned(right: 0, child: InkWell(onTap: busy ? null : () => setState(() => picked.removeAt(e.key)), child: const Icon(Icons.cancel, color: Colors.red))),
             ])),
           ]),
           if (error.isNotEmpty) Text(error, style: const TextStyle(color: Colors.red)),
@@ -205,43 +192,25 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
           if (!formKey.currentState!.validate()) return;
           setState(() { busy = true; error = ''; });
           final id = productId ?? FirebaseFirestore.instance.collection('products').doc().id;
-          final uploaded = <String>[];
           try {
             final productRef = FirebaseFirestore.instance.collection('products').doc(id);
-            if (productId == null) {
-              await productRef.set({
-                'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
-                'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
-                'imageUrls': <String>[], 'status': 'draft',
-                'trackInventory': trackInventory, 'stockQuantity': trackInventory ? int.parse(stock.text.trim()) : 0,
-                'createdAt': FieldValue.serverTimestamp(), 'updatedAt': FieldValue.serverTimestamp(),
-              });
-            }
-            for (var i = 0; i < picked.length; i++) {
-              final extension = picked[i].name.split('.').last.toLowerCase();
-              final mimeType = extension == 'png' ? 'image/png'
-                  : extension == 'webp' ? 'image/webp' : 'image/jpeg';
-              final safeExtension = extension == 'png' ? 'png'
-                  : extension == 'webp' ? 'webp' : 'jpg';
-              final ref = FirebaseStorage.instance.ref('product-images/$sellerId/$id/${DateTime.now().microsecondsSinceEpoch}_$i.$safeExtension');
-              final task = await ref.putData(await picked[i].readAsBytes(), SettableMetadata(contentType: mimeType));
-              uploaded.add(await task.ref.getDownloadURL());
-            }
-            await productRef.update({
-              'sellerId': sellerId, 'name': name.text.trim(), 'description': description.text.trim(),
-              'price': double.parse(price.text.trim()), 'currency': currency.text.trim().toUpperCase(),
-              'imageUrls': [...urls, ...uploaded], 'trackInventory': trackInventory,
+            final productData = <String, dynamic>{
+              'sellerId': sellerId,
+              'name': name.text.trim(),
+              'description': description.text.trim(),
+              'price': double.parse(price.text.trim()),
+              'currency': currency.text.trim().toUpperCase(),
+              'imageUrls': urls,
+              'trackInventory': trackInventory,
               'stockQuantity': trackInventory ? int.parse(stock.text.trim()) : 0,
               'updatedAt': FieldValue.serverTimestamp(),
-            });
-            final removedUrls = (initial?['imageUrls'] as List<dynamic>? ?? [])
-                .whereType<String>().where((url) => !urls.contains(url)).toList();
-            for (final url in removedUrls) {
-              try {
-                await FirebaseStorage.instance.refFromURL(url).delete();
-              } on FirebaseException {
-                // Product save succeeded; failed image cleanup can be retried later.
-              }
+            };
+            if (productId == null) {
+              productData['status'] = 'draft';
+              productData['createdAt'] = FieldValue.serverTimestamp();
+              await productRef.set(productData);
+            } else {
+              await productRef.update(productData);
             }
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           } on FirebaseException catch (e) {
@@ -266,5 +235,5 @@ Future<void> _editProduct(BuildContext context, String sellerId, {String? produc
       ],
     ),
   ));
-  name.dispose(); description.dispose(); price.dispose(); currency.dispose(); stock.dispose();
+  name.dispose(); description.dispose(); price.dispose(); currency.dispose(); stock.dispose(); imageUrl.dispose();
 }
