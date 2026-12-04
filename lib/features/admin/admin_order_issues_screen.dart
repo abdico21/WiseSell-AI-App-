@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:wisesell_ai/l10n/app_localizations.dart';
 
@@ -27,74 +26,10 @@ class _AdminOrderIssuesScreenState extends State<AdminOrderIssuesScreen> {
   }
 
   Future<void> _reviewIssue(String issueId, String nextStatus) async {
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Admin issue reviews require the backend, which is disabled in free mode.')),
+      const SnackBar(content: Text('Admin issue reviews require a backend, which is disabled in free mode.')),
     );
-    return;
-    // ignore: dead_code
-    final l10n = AppLocalizations.of(context);
-    final noteController = TextEditingController();
-    final isResolution = nextStatus == 'resolved';
-    final note = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(isResolution ? l10n.resolveOrderIssue : l10n.moveIssueUnderReview),
-          content: TextField(
-            controller: noteController,
-            minLines: 3,
-            maxLines: 6,
-            maxLength: 1000,
-            onChanged: (_) => setDialogState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.reviewNoteLabel,
-              border: OutlineInputBorder(),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: noteController.text.trim().length < 10
-                  ? null
-                  : () => Navigator.pop(dialogContext, noteController.text.trim()),
-              child: Text(isResolution ? l10n.resolveIssue : l10n.startReview),
-            ),
-          ],
-        ),
-      ),
-    );
-    final trimmedNote = note?.trim();
-    noteController.dispose();
-    if (trimmedNote == null || trimmedNote.length < 10 || !mounted) return;
-
-    setState(() => _updatingIssueId = issueId);
-    try {
-      await FirebaseFunctions.instanceFor(region: 'us-central1')
-          .httpsCallable('updateOrderIssueReview')
-          .call({'issueId': issueId, 'status': nextStatus, 'note': trimmedNote});
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(isResolution ? l10n.issueResolved : l10n.issueMovedToReview)),
-        );
-      }
-    } on FirebaseFunctionsException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.message ?? l10n.issueUpdateFailed)),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.issueUpdateFailed)),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _updatingIssueId = null);
-    }
   }
 
   String _label(String value) => value.replaceAll('_', ' ').toUpperCase();
