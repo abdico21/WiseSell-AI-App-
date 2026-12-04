@@ -26,6 +26,11 @@ class _AdminSellerApplicationsScreenState extends State<AdminSellerApplicationsS
     String userId,
     String decision,
   ) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Seller application reviews require the backend, which is disabled in free mode.')),
+    );
+    return;
+    // ignore: dead_code
     final l10n = AppLocalizations.of(context);
     final noteController = TextEditingController();
     final note = await showDialog<String>(
